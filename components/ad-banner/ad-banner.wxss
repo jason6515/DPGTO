@@ -1,0 +1,8 @@
+/* components/ad-banner/ad-banner.wxss */
+.ad-banner {
+  width: 100%;
+}
+
+.ad-spacer {
+  width: 100%;
+}

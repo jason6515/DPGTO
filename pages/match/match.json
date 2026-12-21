@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "人机对战",
+  "navigationBarBackgroundColor": "#0c1712",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#0c1712",
+  "usingComponents": {
+    "ad-banner": "/components/ad-banner/ad-banner"
+  },
+  "enablePullDownRefresh": false,
+  "disableScroll": false
+}

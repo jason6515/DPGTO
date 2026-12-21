@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "策略训练",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "ad-banner": "/components/ad-banner/ad-banner"
+  }
+}

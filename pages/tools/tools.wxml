@@ -1,0 +1,665 @@
+<!-- tools.wxml -->
+<!-- 策略工具：GTO 计算器（跟注EV / 单挑胜率 / 位置范围）+ 保险计算器 -->
+<!-- 交互约定：所有计算随输入实时更新，无需点「计算」 -->
+
+<view class="container tools-container">
+
+  <!-- ============ 页头 ============ -->
+  <view class="page-header">
+    <view class="header-main">
+      <view class="page-title">{{texts.tools_title}}</view>
+      <view class="page-subtitle">{{texts.tools_subtitle}}</view>
+    </view>
+    <view class="live-pill">
+      <text class="live-dot"></text>
+      <text>{{texts.live_hint}}</text>
+    </view>
+  </view>
+
+  <!-- ============ 主 Tab ============ -->
+  <view class="seg tools-seg">
+    <view
+      class="seg-item press {{activeTab === 'gto' ? 'on' : ''}}"
+      data-tab="gto"
+      bindtap="onTabTap"
+      hover-class="press-on"
+    >{{texts.tab_gto}}</view>
+    <view
+      class="seg-item press {{activeTab === 'insurance' ? 'on' : ''}}"
+      data-tab="insurance"
+      bindtap="onTabTap"
+      hover-class="press-on"
+    >{{texts.tab_insurance}}</view>
+  </view>
+
+  <!-- ================= GTO 计算器 ================= -->
+  <view wx:if="{{activeTab === 'gto'}}">
+
+    <view class="seg seg-sm gto-seg">
+      <view
+        class="seg-item press {{gtoSubTab === 'callEv' ? 'on' : ''}}"
+        data-sub="callEv"
+        bindtap="onGtoSubTap"
+        hover-class="press-on"
+      >{{texts.gto_call_ev}}</view>
+      <view
+        class="seg-item press {{gtoSubTab === 'equity' ? 'on' : ''}}"
+        data-sub="equity"
+        bindtap="onGtoSubTap"
+        hover-class="press-on"
+      >{{texts.gto_equity}}</view>
+      <view
+        class="seg-item press {{gtoSubTab === 'position' ? 'on' : ''}}"
+        data-sub="position"
+        bindtap="onGtoSubTap"
+        hover-class="press-on"
+      >{{texts.gto_position}}</view>
+    </view>
+
+    <!-- ---------- 跟注 EV ---------- -->
+    <block wx:if="{{gtoSubTab === 'callEv'}}">
+
+      <view class="howto">
+        <view class="howto-head press" data-key="callEv" bindtap="onHowtoTap" hover-class="press-on">
+          <text class="howto-q">?</text>
+          <text class="howto-title">{{texts.howto_title}}</text>
+          <text class="howto-arrow">{{showHowto === 'callEv' ? '▴' : '▾'}}</text>
+        </view>
+        <view class="howto-body" wx:if="{{showHowto === 'callEv'}}">
+          <text>{{texts.howto_call_ev}}</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="sec-head">
+          <view class="sec-title">{{texts.group_input}}</view>
+          <text class="sec-btn press" bindtap="onResetEv" hover-class="press-on">{{texts.reset}}</text>
+        </view>
+
+        <view class="field">
+          <view class="field-main">
+            <text class="field-label">{{texts.ev_pot_label}}</text>
+            <text class="field-hint">BB</text>
+          </view>
+          <view class="field-input-wrap">
+            <input class="field-input" type="digit" value="{{potInput}}" bindinput="onPotInput" placeholder="0" />
+          </view>
+        </view>
+
+        <view class="field">
+          <view class="field-main">
+            <text class="field-label">{{texts.ev_bet_label}}</text>
+            <text class="field-hint">{{texts.quick_bet}}</text>
+          </view>
+          <view class="field-input-wrap">
+            <input class="field-input" type="digit" value="{{betInput}}" bindinput="onBetInput" placeholder="0" />
+          </view>
+        </view>
+
+        <view class="chip-row mt-12">
+          <view class="chip press" data-ratio="0.5" bindtap="onQuickBet" hover-class="press-on">{{texts.quick_half}}</view>
+          <view class="chip press" data-ratio="0.667" bindtap="onQuickBet" hover-class="press-on">{{texts.quick_two_thirds}}</view>
+          <view class="chip press" data-ratio="1" bindtap="onQuickBet" hover-class="press-on">{{texts.quick_full}}</view>
+        </view>
+
+        <view class="field field-col mt-16">
+          <text class="field-label">{{texts.gto_outs}}</text>
+          <view class="chip-row mt-12">
+            <view
+              wx:for="{{outsOptions}}"
+              wx:key="value"
+              class="chip press {{outsIndex === index ? 'on' : ''}}"
+              data-index="{{index}}"
+              bindtap="onOutsTap"
+              hover-class="press-on"
+            >{{item.label}}</view>
+          </view>
+          <view class="outs-custom mt-12" wx:if="{{outsOptions[outsIndex] && outsOptions[outsIndex].value === 0}}">
+            <text class="field-label">{{texts.ins_outs}}</text>
+            <view class="field-input-wrap">
+              <input class="field-input" type="number" value="{{outsCustomInput}}" bindinput="onOutsCustomInput" />
+            </view>
+          </view>
+        </view>
+
+        <view class="field field-col">
+          <text class="field-label">{{texts.stage}}</text>
+          <view class="seg seg-sm mt-12">
+            <view
+              class="seg-item press {{phaseIndex === 0 ? 'on' : ''}}"
+              data-index="0"
+              bindtap="onPhaseTap"
+              hover-class="press-on"
+            >{{phaseOptions[0]}}</view>
+            <view
+              class="seg-item press {{phaseIndex === 1 ? 'on' : ''}}"
+              data-index="1"
+              bindtap="onPhaseTap"
+              hover-class="press-on"
+            >{{phaseOptions[1]}}</view>
+          </view>
+        </view>
+
+        <view class="field">
+          <view class="field-main">
+            <text class="field-label">{{texts.ev_implied_label}}</text>
+            <text class="field-hint">{{texts.ev_implied_hint}}</text>
+          </view>
+          <view class="field-input-wrap">
+            <input class="field-input" type="digit" value="{{impliedInput}}" bindinput="onImpliedInput" placeholder="0" />
+          </view>
+        </view>
+      </view>
+
+      <!-- 结果 -->
+      <view class="card" wx:if="{{evResult}}">
+        <view class="sec-head">
+          <view class="sec-title">{{texts.group_result}}</view>
+          <text class="sec-extra">{{evResult.outs}} Outs · {{evResult.unknown}} {{texts.cards_unit}}</text>
+        </view>
+
+        <view class="hero-result {{evResult.verdictClass}}">
+          <text class="hero-label">{{texts.gto_ev}}</text>
+          <view class="hero-value">{{evResult.ev}}<text class="hero-unit">BB</text></view>
+          <text class="hero-verdict">{{evResult.advice}}</text>
+        </view>
+
+        <!-- 实际胜率 vs 所需胜率 -->
+        <view class="cmp-row">
+          <text class="cmp-label">{{texts.gto_real_equity}}</text>
+          <view class="cmp-track">
+            <view class="cmp-fill {{evResult.positive ? 'ok' : 'bad'}}" style="width:{{evResult.equityWidth}}%"></view>
+          </view>
+          <text class="cmp-num">{{evResult.equity}}%</text>
+        </view>
+        <view class="cmp-row">
+          <text class="cmp-label">{{texts.gto_need_equity}}</text>
+          <view class="cmp-track">
+            <view class="cmp-fill" style="width:{{evResult.needWidth}}%"></view>
+          </view>
+          <text class="cmp-num">{{evResult.needEquity}}%</text>
+        </view>
+
+        <view class="metric-grid mt-24">
+          <view class="metric">
+            <text class="metric-value accent">{{evResult.potOdds}} : 1</text>
+            <text class="metric-label">{{texts.gto_pot_odds}}</text>
+          </view>
+          <view class="metric">
+            <text class="metric-value">{{evResult.needEquity}}%</text>
+            <text class="metric-label">{{texts.gto_need_equity}}</text>
+          </view>
+          <view class="metric">
+            <text class="metric-value {{evResult.positive ? 'success' : 'danger'}}">{{evResult.equity}}%</text>
+            <text class="metric-label">{{texts.gto_real_equity}}</text>
+          </view>
+        </view>
+
+        <view class="process-toggle mt-20 press" data-key="callEv" bindtap="onProcessToggle" hover-class="press-on">
+          <text class="text-sm text-tertiary">{{texts.calc_process}}</text>
+          <text class="howto-arrow">{{showProcess === 'callEv' ? '▴' : '▾'}}</text>
+        </view>
+        <view class="process-card" wx:if="{{showProcess === 'callEv'}}">
+          <view class="process-step" wx:for="{{evResult.process}}" wx:key="label">
+            <text class="process-label">{{item.label}}</text>
+            <text class="process-formula">{{item.formula}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-hint" wx:if="{{!evResult}}">
+        <text class="empty-hint-icon">◈</text>
+        <text>{{evHint || texts.empty_ev}}</text>
+      </view>
+    </block>
+
+    <!-- ---------- 单挑胜率 ---------- -->
+    <block wx:if="{{gtoSubTab === 'equity'}}">
+
+      <view class="howto">
+        <view class="howto-head press" data-key="equity" bindtap="onHowtoTap" hover-class="press-on">
+          <text class="howto-q">?</text>
+          <text class="howto-title">{{texts.howto_title}}</text>
+          <text class="howto-arrow">{{showHowto === 'equity' ? '▴' : '▾'}}</text>
+        </view>
+        <view class="howto-body" wx:if="{{showHowto === 'equity'}}">
+          <text>{{texts.howto_equity}}</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="sec-head">
+          <view class="sec-title">{{texts.your_hand}}</view>
+          <text class="sec-extra">{{texts.pick_hint}}</text>
+        </view>
+        <view class="hand-row">
+          <view
+            class="card-slot my press"
+            wx:for="{{myCards}}"
+            wx:key="index"
+            data-target="my"
+            data-index="{{index}}"
+            bindtap="onOpenCardPicker"
+            hover-class="press-on"
+          >
+            <text class="card-rank">{{rankOptions[item.r]}}</text>
+            <text class="card-suit {{item.s === 1 || item.s === 2 ? 'red' : ''}}">{{suitOptions[item.s]}}</text>
+          </view>
+        </view>
+
+        <view class="sec-head mt-24">
+          <view class="sec-title">{{texts.opp_hand}}</view>
+        </view>
+        <view class="hand-row">
+          <view
+            class="card-slot opp press"
+            wx:for="{{oppCards}}"
+            wx:key="index"
+            data-target="opp"
+            data-index="{{index}}"
+            bindtap="onOpenCardPicker"
+            hover-class="press-on"
+          >
+            <text class="card-rank">{{rankOptions[item.r]}}</text>
+            <text class="card-suit {{item.s === 1 || item.s === 2 ? 'red' : ''}}">{{suitOptions[item.s]}}</text>
+          </view>
+        </view>
+
+        <view class="sec-head mt-24">
+          <view class="sec-title">{{texts.board_cards}}</view>
+          <text class="sec-btn press" bindtap="onClearBoard" hover-class="press-on">{{texts.clear_board}}</text>
+        </view>
+        <view class="hand-row board-row">
+          <view
+            class="card-slot board press"
+            wx:for="{{boardCards}}"
+            wx:key="index"
+            data-target="board"
+            data-index="{{index}}"
+            bindtap="onOpenCardPicker"
+            hover-class="press-on"
+          >
+            <text class="card-rank">{{rankOptions[item.r]}}</text>
+            <text class="card-suit {{item.s === 1 || item.s === 2 ? 'red' : ''}}">{{suitOptions[item.s]}}</text>
+            <text class="card-x" data-index="{{index}}" catchtap="onRemoveBoard">✕</text>
+          </view>
+          <view
+            class="card-slot add press"
+            wx:if="{{boardCards.length < 5}}"
+            data-target="board"
+            data-index="-1"
+            bindtap="onOpenCardPicker"
+            hover-class="press-on"
+          >＋</view>
+        </view>
+        <text class="board-count">{{boardCards.length}} / 5</text>
+      </view>
+
+      <!-- 结果 -->
+      <view class="card" wx:if="{{equityResult}}">
+        <view class="sec-head">
+          <view class="sec-title">{{texts.equity_dist}}</view>
+          <text class="sec-extra">{{equityResult.win}}% · {{equityResult.tie}}% · {{equityResult.lose}}%</text>
+        </view>
+
+        <view class="ratio-bar">
+          <view class="ratio-seg win" style="width:{{equityResult.winW}}"></view>
+          <view class="ratio-seg tie" style="width:{{equityResult.tieW}}"></view>
+          <view class="ratio-seg lose" style="width:{{equityResult.loseW}}"></view>
+        </view>
+
+        <view class="metric-grid mt-20">
+          <view class="metric">
+            <text class="metric-value success">{{equityResult.win}}%</text>
+            <text class="metric-label">{{texts.win}}</text>
+          </view>
+          <view class="metric">
+            <text class="metric-value warning">{{equityResult.tie}}%</text>
+            <text class="metric-label">{{texts.tie}}</text>
+          </view>
+          <view class="metric">
+            <text class="metric-value danger">{{equityResult.lose}}%</text>
+            <text class="metric-label">{{texts.lose}}</text>
+          </view>
+        </view>
+
+        <text class="text-xs text-muted mt-16 block" wx:if="{{equityResult.sim}}">{{texts.sim_note}}</text>
+        <text class="text-xs text-muted mt-8 block">{{equityResult.explain}}</text>
+      </view>
+
+      <view class="empty-hint" wx:if="{{!equityResult}}">
+        <text class="empty-hint-icon">◈</text>
+        <text>{{equityHint || texts.empty_equity}}</text>
+      </view>
+    </block>
+
+    <!-- ---------- 位置策略 ---------- -->
+    <block wx:if="{{gtoSubTab === 'position'}}">
+      <view class="card">
+        <view class="sec-head">
+          <view class="sec-title">{{texts.gto_position}}</view>
+        </view>
+        <view class="chip-row">
+          <view
+            wx:for="{{posOptions}}"
+            wx:key="*this"
+            class="chip press {{posIndex === index ? 'on' : ''}}"
+            data-index="{{index}}"
+            bindtap="onPosTap"
+            hover-class="press-on"
+          >{{item}}</view>
+        </view>
+        <view class="seg seg-sm mt-16">
+          <view
+            wx:for="{{posSceneOptions}}"
+            wx:key="*this"
+            class="seg-item press {{posSceneIndex === index ? 'on' : ''}}"
+            data-index="{{index}}"
+            bindtap="onPosSceneTap"
+            hover-class="press-on"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <view class="card" wx:if="{{posResult}}">
+        <view class="flex-between">
+          <text class="pos-title">{{posResult.posDisplay}} · {{posResult.typeDisplay}}</text>
+          <text class="tag tag-primary">{{posResult.sceneDisplay}}</text>
+        </view>
+
+        <view class="metric-grid mt-20">
+          <view class="metric">
+            <text class="metric-value accent">{{posResult.totalCount}}</text>
+            <text class="metric-label">{{texts.hands_total}}</text>
+          </view>
+          <view class="metric">
+            <text class="metric-value">{{posResult.totalPct}}%</text>
+            <text class="metric-label">{{texts.range_share}}</text>
+          </view>
+        </view>
+
+        <view class="sec-head mt-24">
+          <view class="sec-title">{{texts.range_matrix}}</view>
+          <view class="legend">
+            <text class="lg-dot on"></text>
+            <text class="lg-txt">{{texts.range_in}}</text>
+            <text class="lg-dot"></text>
+            <text class="lg-txt">{{texts.range_out}}</text>
+          </view>
+        </view>
+
+        <view class="matrix">
+          <view
+            wx:for="{{rangeMatrix}}"
+            wx:key="h"
+            class="mx-cell {{item.on ? 'on' : ''}} {{item.pair ? 'pair' : ''}}"
+          >{{item.h}}</view>
+        </view>
+        <text class="text-xs text-muted mt-12 block">{{texts.range_tip}}</text>
+
+        <view class="divider"></view>
+
+        <text class="text-xs text-tertiary">{{texts.standard_line}}</text>
+        <text class="pos-line-text mt-8">{{posResult.standardLine}}</text>
+
+        <view class="advice-box mt-16">
+          <text>{{texts.pos_advice}}：{{posResult.advice}}</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="sec-head">
+          <view class="sec-title">{{texts.position}}</view>
+          <text class="sec-extra">{{texts.hands_total}}</text>
+        </view>
+        <view class="pos-summary-header">
+          <text class="pos-cell pos-key">{{texts.position}}</text>
+          <text class="pos-cell">{{texts.pos_open}}</text>
+          <text class="pos-cell">3bet</text>
+          <text class="pos-cell">4bet</text>
+        </view>
+        <view wx:for="{{posSummary}}" wx:key="key" class="pos-summary-row">
+          <view class="pos-cell pos-key">
+            <text>{{item.key}}</text>
+            <text class="pos-type-tag">{{item.typeDisplay}}</text>
+          </view>
+          <text class="pos-cell">{{item.openCount}} ({{item.openPct}}%)</text>
+          <text class="pos-cell">{{item.threeCount}} ({{item.threePct}}%)</text>
+          <text class="pos-cell">{{item.fourCount}} ({{item.fourPct}}%)</text>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- ================= 保险计算器 ================= -->
+  <view wx:if="{{activeTab === 'insurance'}}">
+
+    <view class="howto">
+      <view class="howto-head press" data-key="insurance" bindtap="onHowtoTap" hover-class="press-on">
+        <text class="howto-q">?</text>
+        <text class="howto-title">{{texts.howto_title}}</text>
+        <text class="howto-arrow">{{showHowto === 'insurance' ? '▴' : '▾'}}</text>
+      </view>
+      <view class="howto-body" wx:if="{{showHowto === 'insurance'}}">
+        <text>{{texts.howto_insurance}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="sec-head">
+        <view class="sec-title">{{texts.group_input}}</view>
+      </view>
+
+      <view class="field field-col">
+        <text class="field-label">{{texts.ins_mode}}</text>
+        <view class="seg seg-sm mt-12">
+          <view
+            class="seg-item press {{insMode === 'outs' ? 'on' : ''}}"
+            data-mode="outs"
+            bindtap="onInsModeTap"
+            hover-class="press-on"
+          >{{texts.ins_mode_outs}}</view>
+          <view
+            class="seg-item press {{insMode === 'manual' ? 'on' : ''}}"
+            data-mode="manual"
+            bindtap="onInsModeTap"
+            hover-class="press-on"
+          >{{texts.ins_mode_manual}}</view>
+        </view>
+      </view>
+
+      <block wx:if="{{insMode === 'outs'}}">
+        <view class="field field-col">
+          <text class="field-label">{{texts.stage}}</text>
+          <view class="seg seg-sm mt-12">
+            <view
+              class="seg-item press {{insStageIndex === 0 ? 'on' : ''}}"
+              data-index="0"
+              bindtap="onInsStageTap"
+              hover-class="press-on"
+            >{{phaseOptions[0]}}</view>
+            <view
+              class="seg-item press {{insStageIndex === 1 ? 'on' : ''}}"
+              data-index="1"
+              bindtap="onInsStageTap"
+              hover-class="press-on"
+            >{{phaseOptions[1]}}</view>
+          </view>
+        </view>
+        <view class="field">
+          <view class="field-main">
+            <text class="field-label">{{texts.ins_opp_outs}}</text>
+            <text class="field-hint">0 - 20</text>
+          </view>
+          <view class="field-input-wrap">
+            <input class="field-input" type="number" value="{{insOutsInput}}" bindinput="onInsOutsInput" />
+          </view>
+        </view>
+      </block>
+
+      <view class="field field-col" wx:if="{{insMode === 'manual'}}">
+        <view class="flex-between">
+          <text class="field-label">{{texts.ins_equity}}</text>
+          <text class="field-inline-value">{{insEquity}}%</text>
+        </view>
+        <slider
+          class="form-slider mt-12"
+          min="5"
+          max="95"
+          step="1"
+          value="{{insEquity}}"
+          activeColor="#d9b85c"
+          backgroundColor="rgba(255,255,255,0.12)"
+          block-size="24"
+          bindchange="onInsEquityChange"
+        />
+      </view>
+
+      <view class="field">
+        <view class="field-main">
+          <text class="field-label">{{texts.ins_pot}}</text>
+        </view>
+        <view class="field-input-wrap">
+          <input class="field-input" type="digit" value="{{insPot}}" bindinput="onInsPotInput" />
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-main">
+          <text class="field-label">{{texts.ins_cover}}</text>
+        </view>
+        <view class="seg seg-sm">
+          <view
+            class="seg-item press {{coverIndex === 0 ? 'on' : ''}}"
+            data-index="0"
+            bindtap="onInsCoverTap"
+            hover-class="press-on"
+          >{{coverOptions[0]}}</view>
+          <view
+            class="seg-item press {{coverIndex === 1 ? 'on' : ''}}"
+            data-index="1"
+            bindtap="onInsCoverTap"
+            hover-class="press-on"
+          >{{coverOptions[1]}}</view>
+        </view>
+      </view>
+
+      <view class="field field-col">
+        <text class="field-label">{{texts.ins_payout_ratio}}</text>
+        <view class="chip-row mt-12">
+          <view
+            wx:for="{{payoutOptions}}"
+            wx:key="*this"
+            class="chip press {{payoutIndex === index ? 'on' : ''}}"
+            data-index="{{index}}"
+            bindtap="onInsPayoutTap"
+            hover-class="press-on"
+          >{{item}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 结果 -->
+    <view class="card" wx:if="{{insResult}}">
+      <view class="sec-head">
+        <view class="sec-title">{{texts.group_result}}</view>
+        <text class="sec-extra">{{texts.ins_bust_prob}} {{insResult.bustProb}}%</text>
+      </view>
+
+      <view class="ins-ev-compare">
+        <view class="ins-ev-item">
+          <text class="ins-ev-label">{{texts.ins_ev_no}}</text>
+          <text class="ins-ev-amount text-success">{{insResult.evNo}}</text>
+        </view>
+        <view class="ins-ev-divider">VS</view>
+        <view class="ins-ev-item">
+          <text class="ins-ev-label">{{texts.ins_ev_yes}}</text>
+          <text class="ins-ev-amount {{insResult.evBetter ? 'text-success' : 'text-danger'}}">{{insResult.evYes}}</text>
+        </view>
+      </view>
+
+      <view class="metric-grid mt-20">
+        <view class="metric">
+          <text class="metric-value success">{{insResult.equity}}%</text>
+          <text class="metric-label">{{texts.ins_equity}}</text>
+        </view>
+        <view class="metric">
+          <text class="metric-value danger">{{insResult.bustProb}}%</text>
+          <text class="metric-label">{{texts.ins_bust_prob}}</text>
+        </view>
+        <view class="metric">
+          <text class="metric-value accent">{{insResult.payout}}</text>
+          <text class="metric-label">{{texts.ins_payout}}</text>
+        </view>
+      </view>
+
+      <view class="ins-cost-row mt-16">
+        <text class="text-xs text-muted">{{texts.ins_insured}} {{insResult.insuredAmount}} BB · {{texts.ins_premium}} {{insResult.premium}} BB · {{texts.ins_premium_actual}}</text>
+        <text class="text-xs text-warning">{{insResult.actualPremium}} BB</text>
+      </view>
+
+      <view class="ins-bust-breakdown mt-8" wx:if="{{insResult.bustTurn !== null}}">
+        <text class="text-xs text-muted">{{texts.bust_turn}} {{insResult.bustTurn}}% · {{texts.bust_river}} {{insResult.bustRiver}}%</text>
+      </view>
+
+      <view class="advice-box advice-negative mt-16">
+        <text>{{insResult.advice}}</text>
+      </view>
+
+      <view class="process-toggle mt-16 press" data-key="insurance" bindtap="onProcessToggle" hover-class="press-on">
+        <text class="text-sm text-tertiary">{{texts.calc_process}}</text>
+        <text class="howto-arrow">{{showProcess === 'insurance' ? '▴' : '▾'}}</text>
+      </view>
+      <view class="process-card" wx:if="{{showProcess === 'insurance'}}">
+        <view class="process-step" wx:for="{{insResult.process}}" wx:key="label">
+          <text class="process-label">{{item.label}}</text>
+          <text class="process-formula">{{item.formula}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-hint" wx:if="{{!insResult}}">
+      <text class="empty-hint-icon">◈</text>
+      <text>{{insHint || texts.empty_ins}}</text>
+    </view>
+  </view>
+
+  <!-- 虚拟计分提示 -->
+  <view class="virtual-note">
+    <text class="text-xs text-muted">{{texts.virtual_note}}</text>
+  </view>
+</view>
+
+<!-- ============ 选牌弹层 ============ -->
+<view class="sheet-mask" wx:if="{{pickerOpen}}" bindtap="closeCardPicker" catchtouchmove="noop">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-bar"></view>
+    <view class="sheet-head">
+      <text class="sheet-title">{{pickerTitle}}</text>
+      <text class="sheet-close press" bindtap="closeCardPicker" hover-class="press-on">✕</text>
+    </view>
+    <text class="sheet-hint">{{texts.pick_hint}}</text>
+
+    <view class="pick-ranks">
+      <view
+        wx:for="{{rankOptions}}"
+        wx:key="*this"
+        class="pick-rank press {{pickerRank === index ? 'on' : ''}}"
+        data-index="{{index}}"
+        bindtap="onPickRank"
+        hover-class="press-on"
+      >{{item}}</view>
+    </view>
+
+    <view class="pick-suits">
+      <view
+        wx:for="{{suitOptions}}"
+        wx:key="*this"
+        class="pick-suit press {{pickerSuit === index ? 'on' : ''}} {{index === 1 || index === 2 ? 'red' : ''}}"
+        data-index="{{index}}"
+        bindtap="onPickSuit"
+        hover-class="press-on"
+      >{{item}}</view>
+    </view>
+  </view>
+</view>

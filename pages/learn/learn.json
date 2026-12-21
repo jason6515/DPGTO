@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "学习中心",
+  "usingComponents": {
+    "ad-banner": "/components/ad-banner/ad-banner"
+  }
+}

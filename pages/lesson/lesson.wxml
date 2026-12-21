@@ -1,0 +1,125 @@
+<view class="container lesson-container">
+  <!-- 课程头部 -->
+  <view class="lesson-header mb-24">
+    <view class="header-glow"></view>
+    <view class="flex-center mb-16">
+      <view class="lesson-icon">{{lessonIcon}}</view>
+    </view>
+    <text class="lesson-level text-xs">{{levelTitle}} · {{texts.lesson}} {{lessonIndex}}/{{totalInLevel}}</text>
+    <text class="lesson-title text-2xl font-extrabold mt-8">{{lessonTitle}}</text>
+    <view class="lesson-divider mt-16"></view>
+  </view>
+
+  <!-- 内容块 -->
+  <view wx:for="{{blocks}}" wx:key="index" class="block" wx:for-item="block">
+    <!-- 段落 -->
+    <view wx:if="{{block.type === 'p'}}" class="block-p">
+      <text class="block-text">{{block.text}}</text>
+    </view>
+
+    <!-- 列表 -->
+    <view wx:elif="{{block.type === 'list'}}" class="block-list">
+      <view wx:for="{{block.items}}" wx:key="index" class="list-row" wx:for-item="item">
+        <view class="list-dot"></view>
+        <text class="list-text">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- 提示框 -->
+    <view wx:elif="{{block.type === 'tip'}}" class="block-tip">
+      <view class="tip-icon">💡</view>
+      <text class="tip-text">{{block.text}}</text>
+    </view>
+
+    <!-- 扑克牌行 -->
+    <view wx:elif="{{block.type === 'cardRow'}}" class="block-cardrow">
+      <view class="card-row">
+        <view wx:for="{{block.cards}}" wx:key="index" class="lesson-card {{item.cardClass}}">
+          <text class="lc-rank">{{item.rank}}</text>
+          <text class="lc-suit">{{item.suit}}</text>
+        </view>
+      </view>
+      <text class="card-caption text-xs text-tertiary" wx:if="{{block.caption}}">{{block.caption}}</text>
+    </view>
+
+    <!-- 牌型表 -->
+    <view wx:elif="{{block.type === 'rankTable'}}" class="block-table">
+      <view class="table-header flex-between">
+        <text class="table-h">{{texts.hand_rank_strength}}</text>
+        <text class="table-h">{{texts.hand_rank_example}}</text>
+      </view>
+      <view wx:for="{{block.rows}}" wx:key="index" class="table-row">
+        <view class="table-name-col">
+          <text class="table-name">{{item.name}}</text>
+        </view>
+        <view class="table-example-col">
+          <text class="table-example">{{item.example}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 行动表 -->
+    <view wx:elif="{{block.type === 'actionTable'}}" class="block-table">
+      <view class="table-header flex-between">
+        <text class="table-h">{{texts.action_name}}</text>
+        <text class="table-h">{{texts.action_desc}}</text>
+      </view>
+      <view wx:for="{{block.rows}}" wx:key="index" class="table-row">
+        <view class="table-name-col">
+          <view class="action-chip">{{item.name}}</view>
+        </view>
+        <view class="table-example-col">
+          <text class="table-example">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 位置表 -->
+    <view wx:elif="{{block.type === 'positionTable'}}" class="block-table">
+      <view class="table-header flex-between">
+        <text class="table-h">{{texts.position_name}}</text>
+        <text class="table-h">{{texts.position_desc}}</text>
+      </view>
+      <view wx:for="{{block.rows}}" wx:key="index" class="table-row">
+        <view class="table-name-col">
+          <view class="pos-chip">{{item.name}}</view>
+        </view>
+        <view class="table-example-col">
+          <text class="table-example">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 强度表 -->
+    <view wx:elif="{{block.type === 'tierTable'}}" class="block-table">
+      <view wx:for="{{block.rows}}" wx:key="index" class="tier-row">
+        <view class="tier-top flex-between">
+          <text class="tier-name font-bold">{{item.name}}</text>
+          <text class="tier-example text-accent">{{item.example}}</text>
+        </view>
+        <text class="tier-play text-xs text-tertiary mt-8">{{item.play}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导航区 -->
+  <view class="lesson-nav mt-24 mb-40">
+    <view class="flex gap-16" wx:if="{{hasPrev || hasNext}}">
+      <button class="btn-secondary flex-1" wx:if="{{hasPrev}}" bindtap="onPrev">‹ {{texts.lesson_prev}}</button>
+      <button class="btn-primary flex-1" wx:if="{{hasNext}}" bindtap="onNext">{{texts.lesson_next}} ›</button>
+    </view>
+    <view class="flex-center mt-16" wx:if="{{!hasNext}}">
+      <view class="finish-badge">
+        <text class="text-sm text-success font-bold">{{texts.lesson_finish}}</text>
+      </view>
+    </view>
+    <view class="flex-center mt-24">
+      <text class="text-sm text-accent" bindtap="onBackToLearn">{{texts.lesson_back_to_learn}}</text>
+    </view>
+  </view>
+
+  <!-- Banner广告 -->
+  <view class="mb-20">
+    <ad-banner ad-unit-id="{{adUnitId}}"></ad-banner>
+  </view>
+</view>

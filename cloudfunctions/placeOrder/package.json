@@ -1,0 +1,12 @@
+{
+  "name": "placeOrder",
+  "version": "1.0.0",
+  "description": "微信虚拟支付（个人主体）下单 / 查单 / 发货推送云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest",
+    "request-promise-native": "^1.0.9",
+    "request": "^2.88.2",
+    "crypto": "*"
+  }
+}

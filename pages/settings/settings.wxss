@@ -1,0 +1,802 @@
+/* 设置页面专用样式 - 我的专业版 */
+
+/* 页面底部留出自定义导航栏空间 */
+.container {
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
+}
+
+/* ============================================
+   积分卡片
+   ============================================ */
+.points-card {
+  padding: 28rpx 32rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(135deg, rgba(217, 184, 92, 0.16), rgba(12, 23, 18, 0.6));
+  border: 1rpx solid rgba(217, 184, 92, 0.28);
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.35), inset 0 1rpx 0 rgba(255, 255, 255, 0.05);
+}
+
+.points-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.points-balance-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.points-label {
+  font-size: 24rpx;
+  color: rgba(148, 163, 184, 0.85);
+}
+
+.points-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+}
+
+.points-value {
+  font-size: 56rpx;
+  font-weight: 800;
+  color: #d9b85c;
+  line-height: 1.1;
+  text-shadow: 0 2rpx 8rpx rgba(217, 184, 92, 0.35);
+}
+
+.points-unit {
+  font-size: 24rpx;
+  color: rgba(217, 184, 92, 0.75);
+}
+
+/* 积分获取：每日签到 */
+.points-actions-row {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 22rpx;
+}
+
+.pa-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 20rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 6rpx 14rpx rgba(0, 0, 0, 0.28);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s ease;
+}
+
+.pa-btn:active {
+  transform: scale(0.97);
+}
+
+.pa-btn-icon {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pa-btn-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.pa-btn-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.pa-btn-sub {
+  font-size: 22rpx;
+  color: rgba(226, 232, 240, 0.85);
+}
+
+/* 每日签到：金色渐变 */
+.pa-btn-daily {
+  background: linear-gradient(135deg, rgba(217, 184, 92, 0.35), rgba(146, 104, 36, 0.25));
+  border-color: rgba(217, 184, 92, 0.42);
+}
+
+.pa-btn-daily .pa-btn-icon {
+  background: rgba(217, 184, 92, 0.22);
+}
+
+.pa-btn-daily.disabled {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+.pa-btn-daily.disabled .pa-btn-title,
+.pa-btn-daily.disabled .pa-btn-sub {
+  color: rgba(148, 163, 184, 0.7);
+}
+
+.points-daily-tip {
+  margin-top: 16rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 14rpx;
+  background: rgba(217, 184, 92, 0.06);
+}
+
+/* 今日已赚胶囊 */
+.points-earned-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 18rpx;
+  background: rgba(217, 184, 92, 0.1);
+  border: 1rpx solid rgba(217, 184, 92, 0.22);
+  flex-shrink: 0;
+}
+
+.pec-label {
+  font-size: 20rpx;
+  color: rgba(217, 184, 92, 0.75);
+}
+
+.pec-value {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #d9b85c;
+  line-height: 1.2;
+}
+
+/* 获取积分入口：签到 / 看广告 */
+.points-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  margin-top: 22rpx;
+}
+
+.pa-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 20rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.24);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.pa-item-hover {
+  transform: scale(0.985);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pa-item-icon {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pa-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.pa-item-title {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1.3;
+}
+
+.pa-item-sub {
+  font-size: 21rpx;
+  color: rgba(148, 163, 184, 0.9);
+  line-height: 1.3;
+}
+
+.pa-item-reward {
+  flex-shrink: 0;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #0c1712;
+  background: linear-gradient(135deg, #f0d183, #d9b85c);
+}
+
+.pa-item-reward-muted {
+  color: rgba(203, 213, 225, 0.7);
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+
+/* 签到：金色 */
+.pa-item-daily {
+  background: linear-gradient(135deg, rgba(217, 184, 92, 0.26), rgba(146, 104, 36, 0.16));
+  border-color: rgba(217, 184, 92, 0.38);
+}
+
+.pa-item-daily .pa-item-icon {
+  background: rgba(217, 184, 92, 0.2);
+}
+
+/* 看广告：与签到同属金色体系，但强度更弱 —— 形成「主/次」而不是撞色。
+   原先用青蓝（#38bdf8）；在这套「暗绿底 + 暖金强调」的主题里它是唯一一股冷色，
+   放在金色签到卡下面显得像外来控件，也抢走了签到的视觉优先级。 */
+.pa-item-ad {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(217, 184, 92, 0.05));
+  border-color: rgba(217, 184, 92, 0.22);
+}
+
+.pa-item-ad .pa-item-icon {
+  background: rgba(217, 184, 92, 0.14);
+}
+
+.pa-item-ad .pa-item-reward {
+  background: linear-gradient(135deg, rgba(240, 209, 131, 0.92), rgba(217, 184, 92, 0.86));
+}
+
+/* 已完成 / 已达上限：降权但仍可点击 */
+.pa-item-done {
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.pa-item-done .pa-item-title {
+  color: rgba(226, 232, 240, 0.72);
+}
+
+.pa-item-done .pa-item-sub {
+  color: rgba(148, 163, 184, 0.6);
+}
+
+/* 积分明细列表 */
+.points-history-section {
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.06);
+}
+
+.phs-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10rpx 8rpx;
+  margin-bottom: 0;
+  border-radius: 12rpx;
+  background: rgba(217, 184, 92, 0.04);
+  transition: background 0.2s;
+}
+
+.phs-title-hover {
+  background: rgba(217, 184, 92, 0.1);
+}
+
+.phs-title-right {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.phs-count {
+  padding: 2rpx 12rpx;
+  border-radius: 16rpx;
+  background: rgba(217, 184, 92, 0.12);
+  color: var(--accent-primary, #d9b85c);
+}
+
+.phs-arrow {
+  font-size: 32rpx;
+  line-height: 1;
+  color: var(--text-muted, #94a3b8);
+  transition: transform 0.25s ease;
+  transform: rotate(90deg);
+  display: inline-block;
+}
+
+.phs-arrow-open {
+  transform: rotate(-90deg);
+}
+
+.phs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  margin-top: 12rpx;
+}
+
+.phs-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 4rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.04);
+}
+
+.phs-item:last-child {
+  border-bottom: none;
+}
+
+.phs-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.phs-type {
+  font-size: 26rpx;
+  color: rgba(226, 232, 240, 0.92);
+  font-weight: 600;
+}
+
+.phs-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phs-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4rpx;
+}
+
+.phs-amount {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.phs-amount.income {
+  color: #4ade80;
+}
+
+.phs-amount.expense {
+  color: #f87171;
+}
+
+.phs-time {
+  font-size: 22rpx;
+}
+
+/* ============================================
+   登录状态卡片
+   ============================================ */
+.login-card {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 28rpx 32rpx;
+  border-radius: 28rpx;
+  background: var(--gradient-card);
+  border: 1rpx solid rgba(217, 184, 92, 0.16);
+  box-shadow: 0 12rpx 32rpx rgba(0, 0, 0, 0.35), inset 0 1rpx 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.15s ease;
+}
+
+.login-card-hover {
+  transform: scale(0.98);
+  border-color: rgba(217, 184, 92, 0.3);
+}
+
+.login-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2rpx solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-glow);
+  overflow: hidden;
+}
+
+.login-avatar-default {
+  /* 深色底 + 金色花色：白花色压金底几乎看不见，改深底金字更清晰 */
+  background: radial-gradient(circle at 50% 32%, rgba(217, 184, 92, 0.22) 0%, rgba(255, 255, 255, 0.05) 72%);
+  border-color: rgba(217, 184, 92, 0.45);
+}
+
+.login-avatar-suit {
+  font-size: 44rpx;
+  color: var(--accent-primary);
+  opacity: 1;
+}
+
+.login-info {
+  min-width: 0;
+}
+
+.login-name {
+  display: block;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-sub {
+  display: block;
+  color: var(--text-tertiary);
+}
+
+/* 退出登录：紧凑胶囊，宽度由文字 + 内边距决定（不再撑满卡片） */
+.btn-logout {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 60rpx;
+  padding: 0 36rpx;
+  max-width: 34%;
+  margin: 0;
+  box-sizing: border-box;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--danger);
+  border: 1rpx solid rgba(239, 68, 68, 0.3);
+  border-radius: 30rpx;
+}
+
+.btn-logout-hover {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+/* ============================================
+   个人信息卡片
+   ============================================ */
+.profile-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28rpx;
+  padding: 32rpx;
+  background: linear-gradient(135deg, #1a2e25 0%, #1f4033 55%, #244c3b 100%);
+  border: 1rpx solid rgba(201, 164, 92, 0.35);
+  box-shadow: var(--shadow-lg);
+}
+
+.profile-glow {
+  position: absolute;
+  top: -80rpx;
+  right: -60rpx;
+  width: 280rpx;
+  height: 280rpx;
+  background: radial-gradient(circle, rgba(217, 119, 66, 0.3) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.profile-avatar {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1rpx solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+  box-shadow: var(--shadow-glow);
+  flex-shrink: 0;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  min-width: 0;
+}
+
+.profile-rank {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.5rpx;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-meta {
+  display: block;
+  font-size: 22rpx;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 四项指标：整行均分，不再与头像挤在同一侧 */
+.profile-stats {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 24rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.p-stat {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 16rpx 4rpx 14rpx;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1rpx solid rgba(255, 255, 255, 0.06);
+  border-radius: 18rpx;
+}
+
+.p-stat-value {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.p-stat-value.success { color: #4ade80; }
+.p-stat-value.warning { color: #fbbf24; }
+
+.p-stat-label {
+  display: block;
+  font-size: 19rpx;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.58);
+  margin-top: 6rpx;
+  white-space: nowrap;
+}
+
+.profile-progress {
+  margin-top: 24rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.profile-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 10rpx;
+}
+
+.pp-label {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.pp-next {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #e8cf92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================
+   设置分组列表项
+   ============================================ */
+.li-left {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.li-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  flex-shrink: 0;
+}
+
+.icon-blue { background: rgba(59, 130, 246, 0.15); }
+.icon-gold { background: rgba(201, 164, 92, 0.15); }
+.icon-green { background: rgba(16, 185, 129, 0.15); }
+.icon-orange { background: rgba(245, 158, 11, 0.15); }
+.icon-red { background: rgba(239, 68, 68, 0.15); }
+
+.li-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.li-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.li-value {
+  display: block;
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+  margin-top: 4rpx;
+}
+
+.li-desc {
+  display: block;
+  line-height: 1.4;
+}
+
+.li-arrow {
+  font-size: 40rpx;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   关于卡片（2026-11 重排：修复多段 text 内联挤成一段）
+   ============================================ */
+.about-card {
+  padding: 32rpx;
+}
+
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.about-logo {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38rpx;
+  color: #14251c;
+  background: var(--gradient-primary);
+  box-shadow: 0 6rpx 16rpx rgba(217, 184, 92, 0.28);
+  flex-shrink: 0;
+}
+
+.about-head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+}
+
+.about-name {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.about-ver {
+  display: block;
+  font-size: 22rpx;
+  color: var(--text-tertiary);
+}
+
+.about-desc {
+  display: block;
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.about-legal {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.07);
+}
+
+.about-legal-title {
+  display: block;
+  font-size: 21rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  color: var(--accent-primary);
+  margin-bottom: 2rpx;
+}
+
+.about-legal-item {
+  display: block;
+  font-size: 21rpx;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.about-legal-item.warn {
+  color: #fbbf24;
+}
+
+/* ============================================
+   间距节奏：分组标题拉开，卡片统一 28rpx
+   ============================================ */
+.settings-container .login-card,
+.settings-container .points-card,
+.settings-container .profile-card {
+  margin-bottom: 28rpx;
+}
+
+.settings-container .section-title {
+  margin-top: 44rpx;
+  margin-bottom: 20rpx;
+}
+
+.settings-container .card {
+  padding: 8rpx 32rpx;
+}
+
+.settings-container .list-item {
+  padding: 26rpx 0;
+}
+
+/* 关于卡片内部自带留白，不吃列表的紧凑内边距 */
+.settings-container .card.about-card {
+  padding: 32rpx;
+}
+
+/* 积分明细折叠头：去掉色块底，改为清爽的一行 */
+.phs-title {
+  padding: 12rpx 0;
+  background: transparent;
+}
+
+.phs-title-hover {
+  background: transparent;
+  opacity: 0.65;
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "错题回顾",
+  "usingComponents": {
+    "ad-banner": "/components/ad-banner/ad-banner"
+  }
+}

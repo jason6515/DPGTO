@@ -1,0 +1,47 @@
+<!-- pages/report/report.wxml -->
+<!-- 专业分析报告页面 - Canvas 长图导出 -->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view>
+      <view class="page-title">{{texts.report_title}}</view>
+      <view class="page-subtitle">{{texts.report_subtitle}}</view>
+    </view>
+    <view class="balance-tag" wx:if="{{balance > 0}}">
+      <text class="balance-icon">◈</text>
+      <text class="balance-num">{{balance}}</text>
+    </view>
+  </view>
+
+  <!-- 空状态：无训练数据。
+       这里原样照搬了「长按图片/导出图片」的提示语，但空态根本没有图可导出，
+       属于自相矛盾的文案；改成给一个能立刻开始的入口。 -->
+  <view class="empty-state empty-state-tall" wx:if="{{!hasData}}">
+    <view class="empty-icon">◈</view>
+    <view class="empty-text">{{texts.report_no_data}}</view>
+    <view class="empty-cta press" bindtap="onGoTrain" hover-class="press-on">{{texts.go_train}}</view>
+  </view>
+
+  <!-- 报告 Canvas 区（页面整体滚动，避免 canvas 在 scroll-view 内吞触摸） -->
+  <view class="report-wrap" wx:if="{{hasData}}">
+    <view class="canvas-holder">
+      <canvas
+        type="2d"
+        id="reportCanvas"
+        class="report-canvas"
+        style="width: 100%; height: {{displayHeight}}px;"
+      ></canvas>
+    </view>
+    <!-- 保存按钮：卡片形状与报告卡片视觉统一，跟随内容滚动，位于报告末尾，不遮挡内容 -->
+    <view class="export-inline">
+      <view class="export-card {{exporting ? 'is-loading' : ''}}" bindtap="onExport">
+        <text class="export-card-icon">◈</text>
+        <view class="export-card-text">
+          <text class="export-card-title">{{exporting ? texts.report_exporting : texts.report_export}}</text>
+          <text class="export-card-sub">{{texts.report_save_tip}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="scroll-bottom-pad"></view>
+  </view>
+</view>

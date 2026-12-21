@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "GTO策略训练",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#0c1712",
+  "usingComponents": {
+    "ad-banner": "/components/ad-banner/ad-banner"
+  }
+}

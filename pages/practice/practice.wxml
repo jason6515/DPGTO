@@ -1,0 +1,191 @@
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view>
+      <view class="page-title">{{modeTitle}}</view>
+      <view class="page-subtitle" wx:if="{{currentStreak > 0}}">🔥 {{texts.current_streak}} {{currentStreak}}</view>
+    </view>
+  </view>
+
+  <!-- 场景信息卡片 -->
+  <view class="card card-accent" wx:if="{{scene && !showResult}}">
+    <!-- 阶段与位置 -->
+    <view class="scene-bar mb-16">
+      <view class="flex gap-16">
+        <text class="tag tag-primary">{{phaseDisplay}}</text>
+        <text class="tag tag-info">{{positionDisplay}}</text>
+      </view>
+      <text class="tag tag-neutral" wx:if="{{scenarioTypeDisplay}}">{{scenarioTypeDisplay}}</text>
+    </view>
+
+    <!-- 底池 -->
+    <view class="pot-display mb-20">
+      <text class="text-sm text-tertiary">{{texts.pot}}</text>
+      <view class="pot-amount mt-8">{{potDisplay}}</view>
+    </view>
+
+    <!-- 公共牌 -->
+    <view wx:if="{{boardCards.length > 0}}" class="mb-20">
+      <text class="text-sm text-tertiary mb-8">{{texts.community_cards}}</text>
+      <view class="hand-cards">
+        <view wx:for="{{boardCards}}" wx:key="index" class="card-display {{item.cardClass}}">{{item.display}}</view>
+      </view>
+      <view class="flex-center mt-8" wx:if="{{boardTextureDisplay}}">
+        <text class="text-xs text-muted">{{texts.board_texture}}: {{boardTextureDisplay}}</text>
+      </view>
+    </view>
+
+    <!-- 手牌 -->
+    <view class="mb-20">
+      <text class="text-sm text-tertiary mb-8">{{texts.your_hand}}</text>
+      <view class="hand-cards">
+        <view wx:for="{{handCards}}" wx:key="index" class="card-display {{item.cardClass}}">{{item.display}}</view>
+      </view>
+    </view>
+
+    <!-- 手牌强度 -->
+    <view class="flex-between mb-16" wx:if="{{handStrengthDisplay}}">
+      <text class="text-sm text-tertiary">{{texts.hand_class_label}}</text>
+      <text class="text-sm text-accent font-bold">{{handStrengthDisplay}}</text>
+    </view>
+
+    <!-- 行动历史 -->
+    <view class="action-history-bar">
+      <text class="text-xs text-secondary">{{actionHistory}}</text>
+    </view>
+
+    <!-- 决策提示 -->
+    <view class="flex-center mt-16">
+      <text class="text-md text-primary font-bold">{{currentDecision}}</text>
+    </view>
+  </view>
+
+  <!-- 行动按钮 -->
+  <view class="action-buttons" wx:if="{{scene && !showResult && !showBetPicker}}">
+    <view class="flex gap-8">
+      <block wx:if="{{scene.facingBet}}">
+        <button class="btn-action btn-fold" data-action="fold" bindtap="onActionTap">{{texts.fold}}</button>
+        <button class="btn-action btn-call" data-action="call" bindtap="onActionTap">{{texts.call}}{{scene.betToCallDisplay ? ' ' + scene.betToCallDisplay : ''}}</button>
+        <button class="btn-action btn-raise" data-action="raise" bindtap="onActionTap">{{raiseActionDisplay}}</button>
+      </block>
+      <block wx:else>
+        <button class="btn-action btn-fold" data-action="fold" bindtap="onActionTap">{{texts.fold}}</button>
+        <button class="btn-action btn-check" data-action="check" bindtap="onActionTap">{{texts.check}}</button>
+        <button class="btn-action btn-bet" data-action="bet" bindtap="onActionTap">{{texts.bet}}</button>
+      </block>
+    </view>
+  </view>
+
+  <!-- 下注大小选择 -->
+  <view class="card" wx:if="{{showBetPicker}}">
+    <view class="section-title">{{texts.select_bet_size}}</view>
+    <view wx:for="{{betSizeOptions}}" wx:key="index" class="bet-option" data-index="{{index}}" bindtap="onBetSizeSelected">
+      <text>{{item.display}}</text>
+    </view>
+    <!-- 自定义尺寸输入 -->
+    <view class="custom-bet-box" wx:if="{{showCustomBetInput}}">
+      <!-- input 是原生组件：背景/内边距由外壳承担，否则文字会被裁切 -->
+      <view class="custom-bet-wrap">
+        <input class="custom-bet-input" type="digit" value="{{customBetInput}}" placeholder="{{texts.custom_size_hint}}" bindinput="onCustomBetInput" />
+      </view>
+      <button class="btn-primary btn-custom-bet" bindtap="onCustomBetConfirm">{{texts.confirm}}</button>
+    </view>
+    <button class="btn-secondary mt-20" bindtap="cancelBetSize">{{texts.cancel}}</button>
+  </view>
+
+  <!-- 结果展示 -->
+  <view wx:if="{{showResult && result}}">
+    <!-- 结果卡片 -->
+    <view class="card card-accent {{isCorrect ? 'card-highlight' : ''}}">
+      <view class="flex-center mb-20">
+        <text class="text-3xl font-extrabold {{isCorrect ? 'text-success' : 'text-danger'}}">{{isCorrect ? texts.correct : texts.incorrect}}</text>
+      </view>
+
+      <!-- 得分与EV -->
+      <view class="stat-grid mb-20">
+        <view class="stat-item">
+          <text class="stat-value text-primary">{{score}}</text>
+          <text class="stat-label">{{texts.score}}</text>
+        </view>
+        <view class="stat-item" wx:if="{{showEVDetails}}">
+          <text class="stat-value text-warning">{{evLoss}}</text>
+          <text class="stat-label">{{texts.ev_loss}}</text>
+        </view>
+      </view>
+
+      <!-- 连击显示 -->
+      <view class="flex-center mb-20" wx:if="{{currentStreak > 1}}">
+        <text class="tag tag-warning">🔥 {{currentStreak}}</text>
+      </view>
+    </view>
+
+    <!-- 分析说明 -->
+    <view class="card" wx:if="{{reasoning}}">
+      <view class="section-title">{{texts.analysis}}</view>
+      <text class="text-sm text-secondary">{{reasoning}}</text>
+      <!-- 激励视频解锁完整解析 -->
+      <view class="ad-unlock-card mt-16" wx:if="{{adEnabled && !analysisUnlocked}}" bindtap="onWatchVideo" hover-class="ad-unlock-hover">
+        <text class="ad-unlock-icon">🎬</text>
+        <view class="ad-unlock-info flex-1">
+          <text class="ad-unlock-title text-md font-bold">{{texts.ad_video_unlock}}</text>
+          <text class="ad-unlock-desc text-xs mt-8">{{texts.ad_video_desc}}</text>
+        </view>
+        <view class="ad-unlock-btn">
+          <text class="text-sm">{{texts.watch}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- GTO推荐策略 -->
+    <view class="card">
+      <view class="section-title">{{texts.gto_recommendation}}</view>
+      <view wx:for="{{gtoStrategy}}" wx:key="move" class="strategy-item">
+        <view class="flex-between mb-8">
+          <text class="text-md font-bold">{{item.moveDisplay}}</text>
+          <text class="text-accent font-bold">{{item.freqDisplay}}</text>
+        </view>
+        <view class="freq-display mb-8">
+          <view class="freq-bar">
+            <view class="freq-bar-fill" style="width: {{item.freqPercent}}%"></view>
+          </view>
+        </view>
+        <text class="text-xs text-tertiary">{{item.description}}</text>
+        <view class="flex-between mt-8" wx:if="{{showEVDetails}}">
+          <text class="text-xs text-muted">EV</text>
+          <text class="text-xs text-info">{{item.evDisplay}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 替代动作建议 -->
+    <view class="card" wx:if="{{alternativeActions.length > 0}}">
+      <view class="section-title">{{texts.optimal_play}}</view>
+      <view wx:for="{{alternativeActions}}" wx:key="move" class="strategy-item">
+        <view class="flex-between">
+          <text class="text-md">{{item.moveDisplay}}</text>
+          <text class="text-sm text-accent">{{item.freqDisplay}}</text>
+        </view>
+        <text class="text-xs text-tertiary mt-8" wx:if="{{item.description}}">{{item.description}}</text>
+      </view>
+    </view>
+
+    <!-- 下一手按钮 -->
+    <button class="btn-primary mt-24" bindtap="nextScene">{{texts.next_hand}}</button>
+  </view>
+
+  <!-- Banner广告 -->
+  <view class="mt-24">
+    <ad-banner ad-unit-id="{{adUnitId}}"></ad-banner>
+  </view>
+
+  <!-- 合规提示：虚拟计分 + 学习用途 -->
+  <view class="legal-note mt-16" wx:if="{{texts.legal_virtual}}">
+    <text class="text-xs text-muted">{{texts.legal_virtual}}</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="empty-state" wx:if="{{!scene && !showResult}}">
+    <text class="empty-icon animate-pulse">◈</text>
+    <text class="text-tertiary">{{texts.loading}}</text>
+  </view>
+</view>

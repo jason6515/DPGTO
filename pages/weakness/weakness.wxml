@@ -1,0 +1,198 @@
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view>
+      <view class="page-title">{{texts.weakness_review}}</view>
+      <view class="page-subtitle">{{texts.weakness_subtitle}}</view>
+    </view>
+  </view>
+
+  <!-- 总览统计 -->
+  <view class="card" wx:if="{{hasData}}">
+    <view class="overview-row">
+      <view class="overview-item">
+        <text class="text-2xl text-primary">{{totalPractice}}</text>
+        <text class="text-xs text-tertiary">{{texts.total_practice}}</text>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <text class="text-2xl text-danger">{{reviewCount}}</text>
+        <text class="text-xs text-tertiary">{{texts.review_count}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 薄弱位置卡片 -->
+  <view class="card" wx:if="{{hasData && positionStats.length > 0}}">
+    <view class="section-title">{{texts.weak_positions}}</view>
+    <view wx:for="{{positionStats}}" wx:key="position" class="weak-item">
+      <view class="flex-between">
+        <view class="flex-center gap-8">
+          <text class="text-md text-primary">{{item.positionDisplay}}</text>
+          <text class="tag tag-{{item.level}}">{{item.accuracyDisplay}}</text>
+        </view>
+        <view class="text-sm text-tertiary">
+          <text>{{item.count}} {{texts.hands}}</text>
+          <text class="ml-10">· {{texts.average_score}} {{item.avgScoreDisplay}}</text>
+        </view>
+      </view>
+      <view class="progress-bar mt-16">
+        <view class="progress-fill {{item.level}}" style="width: {{item.progressWidth}}%;"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 薄弱阶段卡片 -->
+  <view class="card" wx:if="{{hasData && phaseStats.length > 0}}">
+    <view class="section-title">{{texts.weak_phases}}</view>
+    <view wx:for="{{phaseStats}}" wx:key="phase" class="weak-item">
+      <view class="flex-between">
+        <view class="flex-center gap-8">
+          <text class="text-md text-primary">{{item.phaseDisplay}}</text>
+          <text class="tag tag-{{item.level}}">{{item.accuracyDisplay}}</text>
+        </view>
+        <view class="text-sm text-tertiary">
+          <text>{{item.count}} {{texts.hands}}</text>
+          <text class="ml-10">· {{texts.average_score}} {{item.avgScoreDisplay}}</text>
+        </view>
+      </view>
+      <view class="progress-bar mt-16">
+        <view class="progress-fill {{item.level}}" style="width: {{item.progressWidth}}%;"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 训练建议卡片 -->
+  <view class="card card-accent" wx:if="{{hasData && suggestions.length > 0}}">
+    <view wx:for="{{suggestions}}" wx:key="index" class="suggestion-item">
+      <text class="suggestion-icon">{{item.icon}}</text>
+      <view class="flex-col flex-1">
+        <text class="text-sm text-primary">{{item.label}}</text>
+        <text class="text-xs text-tertiary mt-8">{{item.detail}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 错误记录卡片 -->
+  <view class="card" wx:if="{{hasData && wrongRecords.length > 0}}">
+    <view class="section-title">{{texts.wrong_records}}</view>
+    <view wx:for="{{wrongRecords}}" wx:key="id" class="record-item" data-index="{{index}}" bindtap="onRecordTap">
+      <view class="flex-between">
+        <view class="flex-center gap-8">
+          <text class="tag tag-neutral">{{item.phaseDisplay}}</text>
+          <text class="tag tag-neutral">{{item.positionDisplay}}</text>
+        </view>
+        <text class="text-sm text-danger">{{texts.score}} {{item.score}}</text>
+      </view>
+
+      <!-- 原题：手牌与公共牌 -->
+      <view wx:if="{{item.handCards.length > 0}}" class="mt-16">
+        <text class="text-xs text-tertiary">{{texts.your_hand}}</text>
+        <view class="hand-cards mt-8">
+          <view wx:for="{{item.handCards}}" wx:for-item="card" wx:key="index" class="card-display {{card.cardClass}}">{{card.display}}</view>
+        </view>
+      </view>
+      <view wx:if="{{item.boardCards.length > 0}}" class="mt-16">
+        <text class="text-xs text-tertiary">{{texts.community_cards}}</text>
+        <view class="hand-cards mt-8">
+          <view wx:for="{{item.boardCards}}" wx:for-item="card" wx:key="index" class="card-display {{card.cardClass}}">{{card.display}}</view>
+        </view>
+      </view>
+      <view class="mt-16" wx:if="{{item.potDisplay}}">
+        <text class="text-xs text-tertiary">{{texts.pot}}</text>
+        <text class="text-sm text-accent font-bold ml-10">{{item.potDisplay}}</text>
+      </view>
+
+      <!-- 行动线 -->
+      <view class="mt-16" wx:if="{{item.actionLine}}">
+        <text class="text-xs text-tertiary">{{texts.action_line}}</text>
+        <text class="text-sm text-secondary mt-8 action-line-text">{{item.actionLine}}</text>
+      </view>
+
+      <view class="flex-between mt-16">
+        <view class="flex-col">
+          <text class="text-xs text-tertiary">{{texts.your_play}}</text>
+          <text class="text-sm text-danger mt-8">{{item.playerActionDisplay}}</text>
+        </view>
+        <view class="flex-col" style="align-items:flex-end;">
+          <text class="text-xs text-tertiary">{{texts.gto_recommendation}}</text>
+          <text class="text-sm text-success mt-8">{{item.gtoActionDisplay}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 针对性训练按钮 -->
+  <button class="btn-primary mt-24 mb-40" wx:if="{{hasData}}" bindtap="startTargetedPractice">{{texts.practice_again}}</button>
+
+  <!-- 空状态 -->
+  <view class="empty-state empty-state-tall" wx:if="{{!hasData}}">
+    <text class="empty-icon">◈</text>
+    <text class="text-muted">{{texts.no_weakness}}</text>
+    <view class="empty-cta press" bindtap="onEmptyStart" hover-class="press-on">{{texts.go_train}}</view>
+  </view>
+
+  <!-- Banner广告 -->
+  <view class="mt-24 mb-20">
+    <ad-banner ad-unit-id="{{adUnitId}}"></ad-banner>
+  </view>
+
+  <!-- 错误记录详情弹窗 -->
+  <view class="modal-mask" wx:if="{{showDetail}}" bindtap="closeDetail">
+    <view class="modal-content" catchtap="">
+      <view class="flex-between mb-20">
+        <text class="text-lg text-primary">{{texts.wrong_records}}</text>
+        <text class="close-btn" bindtap="closeDetail">✕</text>
+      </view>
+      <view wx:if="{{selectedRecord}}">
+        <view class="flex gap-8 mb-20">
+          <text class="tag tag-neutral">{{selectedRecord.phaseDisplay}}</text>
+          <text class="tag tag-neutral">{{selectedRecord.positionDisplay}}</text>
+          <text class="tag tag-danger">{{texts.incorrect}}</text>
+        </view>
+
+        <!-- 原题：手牌与公共牌 -->
+        <view wx:if="{{selectedRecord.handCards.length > 0}}" class="mb-20">
+          <text class="text-xs text-tertiary">{{texts.your_hand}}</text>
+          <view class="hand-cards mt-8">
+            <view wx:for="{{selectedRecord.handCards}}" wx:for-item="card" wx:key="index" class="card-display {{card.cardClass}}">{{card.display}}</view>
+          </view>
+        </view>
+        <view wx:if="{{selectedRecord.boardCards.length > 0}}" class="mb-20">
+          <text class="text-xs text-tertiary">{{texts.community_cards}}</text>
+          <view class="hand-cards mt-8">
+            <view wx:for="{{selectedRecord.boardCards}}" wx:for-item="card" wx:key="index" class="card-display {{card.cardClass}}">{{card.display}}</view>
+          </view>
+        </view>
+        <view class="detail-row" wx:if="{{selectedRecord.potDisplay}}">
+          <text class="text-sm text-tertiary">{{texts.pot}}</text>
+          <text class="text-sm text-accent">{{selectedRecord.potDisplay}}</text>
+        </view>
+
+        <!-- 行动线 -->
+        <view class="mb-16" wx:if="{{selectedRecord.actionLine}}">
+          <text class="text-xs text-tertiary">{{texts.action_line}}</text>
+          <text class="text-sm text-secondary mt-8 action-line-text">{{selectedRecord.actionLine}}</text>
+        </view>
+
+        <view class="detail-row">
+          <text class="text-sm text-tertiary">{{texts.your_play}}</text>
+          <text class="text-sm text-danger">{{selectedRecord.playerActionDisplay}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="text-sm text-tertiary">{{texts.gto_recommendation}}</text>
+          <text class="text-sm text-success">{{selectedRecord.gtoActionDisplay}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="text-sm text-tertiary">{{texts.score}}</text>
+          <text class="text-sm text-primary">{{selectedRecord.score}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="text-sm text-tertiary">{{texts.ev_loss}}</text>
+          <text class="text-sm text-warning">{{selectedRecord.evLoss}}</text>
+        </view>
+      </view>
+      <button class="btn-primary mt-24" bindtap="closeDetail">{{texts.confirm}}</button>
+    </view>
+  </view>
+</view>

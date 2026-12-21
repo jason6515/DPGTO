@@ -1,0 +1,248 @@
+/* 练习页面专用样式 - 专业版 */
+
+.action-buttons {
+  margin-top: 24rpx;
+}
+
+.action-buttons .flex {
+  gap: 12rpx;
+}
+
+.btn-action {
+  flex: 1;
+  border: 2rpx solid rgba(255, 255, 255, 0.14);
+  border-radius: 20rpx;
+  padding: 26rpx 0;
+  font-size: 30rpx;
+  font-weight: 700;
+  text-align: center;
+  margin: 0;
+  transition: all 0.2s;
+  box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.35), inset 0 1rpx 0 rgba(255, 255, 255, 0.12);
+  letter-spacing: 2rpx;
+}
+
+.btn-fold {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+}
+
+.btn-call {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: #ffffff;
+}
+
+.btn-raise {
+  background: linear-gradient(135deg, #d9b85c 0%, #c9a45c 100%);
+  color: #ffffff;
+}
+
+.btn-check {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+}
+
+.btn-bet {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+}
+
+.btn-action:active {
+  transform: scale(0.96);
+  opacity: 0.9;
+}
+
+/* 投入大小选择 */
+.bet-option {
+  padding: 28rpx;
+  background: var(--bg-primary);
+  border-radius: 16rpx;
+  margin-bottom: 12rpx;
+  text-align: center;
+  color: var(--text-primary);
+  font-weight: 600;
+  border: 1rpx solid var(--border-color);
+  transition: all 0.2s;
+}
+
+.bet-option:active {
+  background: var(--bg-tertiary);
+  border-color: var(--accent-primary);
+  transform: scale(0.98);
+}
+
+/* GTO策略项 - 最佳动作高亮 */
+.strategy-best {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(5, 150, 105, 0.04) 100%);
+  border-color: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 16rpx rgba(16, 185, 129, 0.15);
+}
+
+/* 手牌综合分析网格 */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  padding: 20rpx;
+  background: var(--bg-primary);
+  border-radius: 16rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+.analysis-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.analysis-label {
+  font-size: 22rpx;
+  color: var(--text-muted);
+  letter-spacing: 1rpx;
+  text-transform: uppercase;
+}
+
+.analysis-value {
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+/* 信息行 */
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 12rpx;
+}
+
+/* 平衡度评估区 */
+.balance-section {
+  padding: 20rpx;
+  background: var(--bg-primary);
+  border-radius: 16rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+/* EV分解 */
+.ev-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.ev-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14rpx 16rpx;
+  background: var(--bg-primary);
+  border-radius: 12rpx;
+  border-left: 4rpx solid var(--border-strong);
+}
+
+.ev-row-total {
+  background: var(--bg-tertiary);
+  border-left: 4rpx solid var(--accent-primary);
+  margin-top: 8rpx;
+}
+
+/* 激励视频解锁卡片 */
+.ad-unlock-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(135deg, rgba(217, 184, 92, 0.12) 0%, rgba(217, 119, 66, 0.1) 100%);
+  border: 1rpx solid rgba(201, 164, 92, 0.35);
+  transition: transform 0.15s ease;
+}
+
+.ad-unlock-hover {
+  transform: scale(0.98);
+  border-color: rgba(233, 210, 150, 0.6);
+}
+
+.ad-unlock-icon {
+  font-size: 44rpx;
+  flex-shrink: 0;
+}
+
+.ad-unlock-info {
+  min-width: 0;
+}
+
+.ad-unlock-title {
+  display: block;
+  color: var(--text-primary);
+}
+
+.ad-unlock-desc {
+  display: block;
+  color: var(--text-tertiary);
+  line-height: 1.4;
+}
+
+.ad-unlock-btn {
+  flex-shrink: 0;
+  padding: 12rpx 28rpx;
+  border-radius: 24rpx;
+  background: var(--gradient-primary);
+  /* 金色底改用深色字，对比度从 ~1.9:1 提升到 ~9:1 */
+  color: #14251c;
+  font-weight: 700;
+}
+
+/* 合规提示 */
+.legal-note {
+  padding: 16rpx 24rpx;
+  border: 2rpx solid rgba(255,255,255,0.06);
+  border-radius: 16rpx;
+  text-align: center;
+}
+
+/* 自定义加注尺寸 */
+.custom-bet-box {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+/* 自定义加注尺寸：外壳负责描边/背景/内边距，input 只负责文本
+   （小程序 input 默认高度仅 1.4rem，padding 会被算进边框盒导致文字被裁） */
+.custom-bet-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2rpx solid rgba(217, 184, 92, 0.3);
+  border-radius: 12rpx;
+}
+
+.custom-bet-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 88rpx;
+  min-height: 88rpx;
+  padding: 0;
+  margin: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font-size: 30rpx;
+  line-height: 88rpx;
+}
+
+.btn-custom-bet {
+  margin-top: 0;
+  min-width: 160rpx;
+}
+

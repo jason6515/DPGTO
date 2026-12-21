@@ -1,0 +1,90 @@
+<!-- home.wxml -->
+<!-- 训练中心首页 -->
+
+<view class="container home-container">
+  <!-- 顶部标题区 -->
+  <view class="home-header">
+    <view class="home-title-row">
+      <text class="text-2xl font-extrabold text-primary">{{title}}</text>
+      <view class="tag tag-primary">{{texts.total_practice}} {{totalPractice}}</view>
+    </view>
+    <text class="text-md text-tertiary mt-8">{{subtitle}}</text>
+  </view>
+
+  <!-- 训练概览统计 -->
+  <view class="card card-accent overview-card">
+    <view class="section-title">{{texts.training_center}}</view>
+    <view class="overview-grid">
+      <view class="overview-item">
+        <text class="overview-value text-accent">{{totalPractice}}</text>
+        <text class="overview-label text-tertiary">{{texts.total_practice}}</text>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <text class="overview-value text-success">{{accuracyDisplay}}</text>
+        <text class="overview-label text-tertiary">{{texts.accuracy}}</text>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <text class="overview-value text-warning">{{currentStreak}}</text>
+        <text class="overview-label text-tertiary">{{texts.current_streak}}</text>
+      </view>
+      <view class="overview-divider"></view>
+      <view class="overview-item">
+        <text class="overview-value text-success">{{bestStreak}}</text>
+        <text class="overview-label text-tertiary">{{texts.best_streak}}</text>
+      </view>
+    </view>
+    <view wx:if="{{!hasData}}" class="empty-hint text-muted text-sm mt-16">
+      {{texts.no_data_hint}}
+    </view>
+  </view>
+
+  <!-- 训练模式列表 -->
+  <view class="section-title mt-24">{{texts.training_modes}}</view>
+  <view class="modes-list">
+    <view
+      wx:for="{{modes}}"
+      wx:key="key"
+      class="mode-card"
+      data-index="{{index}}"
+      bindtap="onModeTap"
+      hover-class="mode-card-hover"
+    >
+      <view class="mode-card-inner">
+        <view class="mode-icon">{{item.icon}}</view>
+        <view class="mode-content flex-1">
+          <text class="mode-title text-lg font-bold text-primary">{{item.title}}</text>
+          <text class="mode-desc text-sm text-tertiary mt-8">{{item.desc}}</text>
+        </view>
+        <view class="mode-arrow text-accent">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成就预览 -->
+  <view class="section-title mt-24">{{texts.achievements}}</view>
+  <view class="card achievements-card">
+    <view class="achievements-grid">
+      <view
+        wx:for="{{achievements}}"
+        wx:key="key"
+        class="achievement-item {{item.unlocked ? 'unlocked' : 'locked'}}"
+      >
+        <view class="achievement-icon">{{item.icon}}</view>
+        <text class="achievement-name text-sm">{{item.name}}</text>
+      </view>
+    </view>
+    <view class="achievements-hint text-muted text-xs mt-16">
+      {{hasData ? texts.continue_achievements : texts.start_first_achievement}}
+    </view>
+  </view>
+
+  <!-- Banner广告 -->
+  <ad-banner ad-unit-id="{{adUnitId}}"></ad-banner>
+
+  <!-- 底部信息 -->
+  <view class="home-footer mt-24 mb-20">
+    <text class="text-xs text-muted">{{texts.app_footer}}</text>
+  </view>
+</view>

@@ -1,0 +1,124 @@
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view>
+      <view class="page-title">{{texts.title}}</view>
+      <view class="page-subtitle">{{texts.subtitle}}</view>
+    </view>
+  </view>
+
+  <!-- 位置选择器 -->
+  <view class="card">
+    <view class="section-title">{{texts.select_position}}</view>
+    <view class="chip-row">
+      <view
+        wx:for="{{positions}}"
+        wx:key="value"
+        class="chip {{currentPosition === item.value ? 'chip-active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="onPositionChange">
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 场景选择器 -->
+  <view class="card">
+    <view class="section-title">{{texts.select_scenario}}</view>
+    <view class="chip-row">
+      <view
+        wx:for="{{scenarios}}"
+        wx:key="value"
+        class="chip {{currentScenario === item.value ? 'chip-active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="onScenarioChange">
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 范围矩阵 -->
+  <view class="card">
+    <view class="flex-between mb-20">
+      <view class="section-title">{{texts.total_range}}</view>
+      <view class="range-percent">{{rangePercent}}%</view>
+    </view>
+
+    <view class="range-grid">
+      <block wx:for="{{matrix}}" wx:for-item="row" wx:key="*this" wx:for-index="rowIdx">
+        <view
+          wx:for="{{row}}"
+          wx:for-item="cell"
+          wx:key="hand"
+          class="range-cell range-{{cell.action}}"
+          data-hand="{{cell.hand}}"
+          bindtap="onCellTap">
+          {{cell.hand}}
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 图例 -->
+  <view class="card">
+    <view class="section-title">{{texts.legend}}</view>
+    <view class="legend-row">
+      <view class="legend-item" wx:for="{{legend}}" wx:key="action">
+        <view class="legend-box range-{{item.action}}"></view>
+        <text class="text-sm text-secondary">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="card">
+    <view class="section-title">{{texts.hands_percent}}</view>
+    <view class="stat-grid">
+      <view class="stat-item">
+        <text class="stat-value text-accent">{{rangePercent}}%</text>
+        <text class="stat-label">{{texts.total_range}}</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value text-primary">{{currentPosition}}</text>
+        <text class="stat-label">{{texts.select_position}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 手牌详情弹窗 -->
+  <view class="modal-mask" wx:if="{{showDetail}}" bindtap="closeDetail">
+    <view class="modal-content" catchtap="">
+      <view class="detail-hand">{{detail.hand}}</view>
+      <view class="detail-action range-{{detail.action}}">
+        <text class="text-md font-bold">{{detail.actionLabel}}</text>
+      </view>
+      <view class="detail-info mt-24">
+        <view class="list-item">
+          <text class="text-sm text-tertiary">{{texts.select_position}}</text>
+          <text class="text-sm text-primary">{{detail.positionLabel}}</text>
+        </view>
+        <view class="list-item">
+          <text class="text-sm text-tertiary">{{texts.select_scenario}}</text>
+          <text class="text-sm text-primary">{{detail.scenarioLabel}}</text>
+        </view>
+        <view class="list-item">
+          <text class="text-sm text-tertiary">{{texts.legend}}</text>
+          <text class="text-sm text-primary">{{detail.actionLabel}}</text>
+        </view>
+        <view class="list-item">
+          <text class="text-sm text-tertiary">{{texts.total_range}}</text>
+          <text class="text-sm text-primary">{{detail.rangePercent}}%</text>
+        </view>
+      </view>
+      <view class="detail-desc mt-20" wx:if="{{detail.description}}">
+        <text class="text-sm text-secondary">{{detail.description}}</text>
+      </view>
+      <button class="btn-primary mt-32" bindtap="closeDetail">{{texts.close}}</button>
+    </view>
+  </view>
+
+  <!-- Banner广告 -->
+  <view class="mb-20">
+    <ad-banner ad-unit-id="{{adUnitId}}"></ad-banner>
+  </view>
+</view>

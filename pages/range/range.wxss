@@ -1,0 +1,124 @@
+/* range.wxss - 手牌范围表页面专用样式 */
+
+/* 选项芯片行
+   原先用 flex-wrap + 内容宽度：6 个位置（UTG/MP/CO/BTN/SB/BB）刚好差 1~2px
+   放不下，BB 掉到第二行形成「5+1」的参差；各胶囊宽度还随文字长度变化
+   （UTG 比 MP 宽一圈）。
+   改为 3 列等宽网格：位置 3+3 两行、场景 3 个一行，左右边缘严格对齐。 */
+.chip-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+
+.chip {
+  padding: 18rpx 0;
+  border-radius: 16rpx;
+  background: var(--bg-primary);
+  border: 1rpx solid var(--border-color);
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.chip-active {
+  background: var(--gradient-primary);
+  /* 金色底改用深色字，避免白字压金底看不清 */
+  color: #14251c;
+  border-color: transparent;
+  box-shadow: var(--shadow-glow);
+}
+
+/* 范围百分比显示 */
+.range-percent {
+  font-size: 40rpx;
+  font-weight: 800;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 13x13 手牌矩阵网格 */
+.range-grid {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 3rpx;
+}
+
+/* 覆盖全局 range-cell 的 margin，使网格紧凑对齐 */
+.range-grid .range-cell {
+  margin: 0;
+  /* 13 列时单格约 23.5px 宽，20rpx(10px) 的「A2s」实测占 ~17px，不会溢出；
+     18rpx(9px) 在真机上已经发糊，按全站「小字不低于 20rpx」的规范抬回来 */
+  font-size: 20rpx;
+  border-radius: 6rpx;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+.range-grid .range-cell:active {
+  transform: scale(0.92);
+  opacity: 0.85;
+}
+
+/* 图例 */
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.legend-box {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+/* 详情弹窗 */
+.detail-hand {
+  font-size: 64rpx;
+  font-weight: 800;
+  text-align: center;
+  color: var(--text-primary);
+  letter-spacing: 2rpx;
+  margin-bottom: 16rpx;
+}
+
+.detail-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx 32rpx;
+  border-radius: 16rpx;
+  margin: 0 auto 8rpx;
+  display: flex;
+}
+
+.detail-info {
+  background: var(--bg-primary);
+  border-radius: 16rpx;
+  padding: 8rpx 24rpx;
+  border: 1rpx solid var(--border-color);
+}
+
+.detail-desc {
+  padding: 20rpx 24rpx;
+  background: var(--bg-primary);
+  border-radius: 16rpx;
+  border-left: 4rpx solid var(--accent-primary);
+  line-height: 1.6;
+}

@@ -1,0 +1,152 @@
+<view class="container learn-container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view>
+      <view class="page-title">{{texts.learn}}</view>
+      <view class="page-subtitle">{{texts.learn_subtitle}}</view>
+    </view>
+    <view class="tag tag-primary">{{totalLessons}} {{texts.learn_total_lessons}}</view>
+  </view>
+
+  <!-- 继续学习 -->
+  <view class="learn-hero mb-24" wx:if="{{resume}}" bindtap="onResumeTap" hover-class="learn-hero-hover">
+    <view class="hero-glow"></view>
+    <text class="hero-suit">♠</text>
+    <view class="hero-body">
+      <text class="hero-kicker">{{resume.kicker}}</text>
+      <text class="hero-title">{{resume.title}}</text>
+      <text class="hero-sub">{{resume.sub}}</text>
+      <view class="hero-bar">
+        <view class="hero-bar-fill" style="width: {{resume.percent}}%"></view>
+      </view>
+    </view>
+    <view class="hero-cta">
+      <text class="hero-cta-text">{{resume.cta}}</text>
+      <text class="hero-cta-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 八级课程 -->
+  <view wx:for="{{levels}}" wx:key="id" class="level-card" wx:for-item="level">
+    <!-- 课程组头部 -->
+    <view class="level-header" data-index="{{index}}" bindtap="onLevelTap" hover-class="level-header-hover">
+      <view class="level-icon" style="background: {{level.level === 'beginner' ? 'var(--gradient-success)' : (level.level === 'intermediate' ? 'var(--gradient-warning)' : (level.level === 'advanced' ? 'var(--gradient-primary)' : (level.level === 'master' ? 'var(--gradient-danger)' : (level.level === 'expert' ? 'var(--gradient-expert)' : (level.level === 'style' ? 'var(--gradient-style)' : (level.level === 'art' ? 'var(--gradient-art)' : 'var(--gradient-mind)'))))))}}">
+        {{level.icon}}
+      </view>
+      <view class="level-info flex-1">
+        <view class="flex-between">
+          <text class="level-title text-lg font-bold">{{level.title}}</text>
+          <text class="tag {{level.level === 'beginner' ? 'tag-success' : (level.level === 'intermediate' ? 'tag-warning' : (level.level === 'advanced' ? 'tag-primary' : (level.level === 'master' ? 'tag-danger' : (level.level === 'expert' ? 'tag-expert' : 'tag-style'))))}}">{{level.badge}}</text>
+        </view>
+        <text class="level-sub text-sm text-tertiary mt-8">{{level.subtitle}}</text>
+      </view>
+      <view class="level-tail">
+        <text class="level-count {{level.allDone ? 'is-done' : ''}}">{{level.allDone ? '✓' : level.doneCount + '/' + level.lessonCount}}</text>
+        <text class="level-arrow text-accent">{{level.expanded ? '▾' : '▸'}}</text>
+      </view>
+    </view>
+
+    <!-- 课程列表 -->
+    <view class="lesson-list" wx:if="{{level.expanded}}">
+      <view
+        wx:for="{{level.lessons}}"
+        wx:key="id"
+        class="lesson-item"
+        data-level="{{level.id}}"
+        data-lesson="{{item.id}}"
+        bindtap="onLessonTap"
+        hover-class="lesson-item-hover"
+      >
+        <view class="lesson-icon">{{item.icon}}</view>
+        <view class="lesson-content flex-1">
+          <text class="lesson-title text-md">{{item.title}}</text>
+          <text class="lesson-duration text-xs text-muted mt-8">{{texts.lesson}} · {{item.duration}}</text>
+        </view>
+        <view class="lesson-play {{item.done ? 'is-done' : ''}}">
+          <text class="play-icon">{{item.done ? '✓' : '▶'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 图解速查 -->
+  <view class="section-title viz-section-title mt-24">{{texts.viz_section}}</view>
+
+  <!-- 9人桌位置图解 -->
+  <view class="viz-card mb-24">
+    <view class="viz-card-head">
+      <text class="viz-card-title">{{texts.viz_table_positions}}</text>
+      <text class="viz-card-sub">{{texts.viz_table_positions_sub}}</text>
+    </view>
+    <view class="table-viz">
+      <view class="table-felt">
+        <view class="felt-center">
+          <text class="felt-label">POT</text>
+        </view>
+      </view>
+      <view wx:for="{{tablePositions}}" wx:key="name" class="pos-chip {{item.cls}}" style="top: {{item.top}}; left: {{item.left}};">
+        <text class="pos-label">{{item.label}}</text>
+        <text class="pos-desc">{{item.desc}}</text>
+      </view>
+    </view>
+    <view class="viz-orders">
+      <view class="viz-order-item">
+        <text class="voi-tag pre">翻前</text>
+        <text class="voi-text">{{texts.viz_preflop_order}}</text>
+      </view>
+      <view class="viz-order-item">
+        <text class="voi-tag post">翻后</text>
+        <text class="voi-text">{{texts.viz_postflop_order}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 起手牌范围矩阵 -->
+  <view class="viz-card mb-24" wx:if="{{rangeMatrix}}">
+    <view class="viz-card-head">
+      <text class="viz-card-title">{{texts.viz_range_matrix}}</text>
+      <text class="viz-card-sub">{{texts.viz_range_matrix_sub}}</text>
+    </view>
+    <view class="range-matrix">
+      <view class="rm-row" wx:for="{{rangeMatrix}}" wx:key="index" wx:for-item="row">
+        <view class="rm-cell level-{{item.level}}" wx:for="{{row}}" wx:key="label">
+          <text class="rm-cell-text">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="rm-legend">
+      <view class="rm-legend-item"><view class="rm-swatch level-3"></view><text>{{texts.viz_legend_strong}}</text></view>
+      <view class="rm-legend-item"><view class="rm-swatch level-2"></view><text>{{texts.viz_legend_open}}</text></view>
+      <view class="rm-legend-item"><view class="rm-swatch level-1"></view><text>{{texts.viz_legend_edge}}</text></view>
+      <view class="rm-legend-item"><view class="rm-swatch level-0"></view><text>{{texts.viz_legend_fold}}</text></view>
+    </view>
+  </view>
+
+  <!-- 下注尺度对比 -->
+  <view class="viz-card mb-24">
+    <view class="viz-card-head">
+      <text class="viz-card-title">{{texts.viz_bet_scales}}</text>
+      <text class="viz-card-sub">{{texts.viz_bet_scales_sub}}</text>
+    </view>
+    <view class="bet-scales">
+      <view class="bs-item" wx:for="{{betScales}}" wx:key="name">
+        <view class="bs-header">
+          <text class="bs-name">{{item.name}}</text>
+          <text class="bs-ratio {{item.over ? 'over' : ''}}">{{item.over ? '200%' : item.ratio + '%'}}</text>
+        </view>
+        <view class="bs-bar-track">
+          <view class="bs-bar-fill" style="width: {{item.ratio}}%; background: {{item.color}};"></view>
+        </view>
+        <text class="bs-desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Banner广告 -->
+  <ad-banner ad-unit-id="{{adUnitId}}"></ad-banner>
+
+  <!-- 底部提示 -->
+  <view class="learn-footer mt-24 mb-20">
+    <text class="text-xs text-muted">{{texts.learn_hint}}</text>
+  </view>
+</view>

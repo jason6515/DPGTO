@@ -1,0 +1,459 @@
+<!-- match.wxml -->
+<!-- 9 人桌人机 GTO 训练（环形桌位：底部人类 → 左下3 → 顶部2 → 右下3）
+     设计原则：桌面只保留「必须一眼看到」的信息（头像/打法风格/名字/位置/后手/当前动作），
+     VPIP/PFR、详细描述、历史记录收进抽屉，避免 9 席挤在一屏里信息过载。 -->
+
+<!-- 座位卡模板
+     布局：上排 = 头像 + (名字 / 位置·后手)，下排 = 打法风格徽章 + 当前动作。
+     左右两半边靠 side-l / side-r 互为镜像：左半边头像靠左、文字靠右；右半边头像靠右、文字靠左，
+     文字永远朝桌心，动作行与徽章也跟着反向；「位置 / 后手」两项在右半边靠 flex-direction 一并翻序，
+     数字始终靠桌心一侧。D 庄家徽章独立于头像，钉在卡片「朝桌心」那条边的上角
+     （左半边右上 / 右半边左上），半悬在卡外，因此永远不会压住名字或后手数字。 -->
+<template name="seatCard">
+  <view class="pl pl-{{item.chipDirection}} side-{{item.side}} st-{{item.styleKey}} {{item.isActing ? 'pl-active' : ''}} {{item.folded ? 'pl-folded' : ''}} {{item.isWinner ? 'pl-winner' : ''}} {{item.sittingOut ? 'pl-out' : ''}} {{item.isButton ? 'pl-btn' : ''}} {{item.revealed ? 'pl-revealed' : ''}}">
+    <!-- D 庄家徽章：钉在卡片「朝桌心」那条边的上角，半悬在卡外，不压名字与后手 -->
+    <view class="pl-d" wx:if="{{item.isButton}}">D</view>
+    <view class="pl-main">
+      <view class="pl-av">
+        <text class="pl-av-txt">{{item.initial}}</text>
+      </view>
+      <view class="pl-body">
+        <text class="pl-name">{{item.name}}</text>
+        <view class="pl-sub">
+          <text class="pl-pos">{{item.position}}</text>
+          <text class="pl-stack">{{item.stack}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 动作 / 本手结果（互斥，同一行只出现一种）；风格徽章常驻在最外侧 -->
+    <view class="pl-foot">
+      <!-- 亮牌后动作行要让位给「迷你牌 + 盈亏 + 牌型」，风格徽章这时收起 -->
+      <view class="pl-style" wx:if="{{item.styleShort && !item.revealed}}">{{item.styleShort}}</view>
+
+      <!-- 摊牌：两张牌 + 盈亏。牌面「点数上 / 花色下」两行，
+           旧版只有点数、靠红黑文字色猜花色，♥ 和 ♦ 完全分不出来。 -->
+      <block wx:if="{{item.revealed && item.profitAmount}}">
+        <view class="pl-mc-row">
+          <view wx:for="{{item.cards}}" wx:for-item="card" wx:key="index" class="pl-mc {{card.cardClass}}">
+            <text class="mc-rank">{{card.rankChar}}</text>
+            <text class="mc-suit">{{card.suitChar}}</text>
+          </view>
+        </view>
+        <text class="pl-profit {{item.profitAmount[0] === '-' ? 'profit-neg' : 'profit-pos'}}">{{item.profitAmount[0] === '-' ? '' : '+'}}{{item.profitAmount}}</text>
+      </block>
+      <block wx:elif="{{item.profitAmount && !item.sittingOut}}">
+        <text class="pl-profit {{item.profitAmount[0] === '-' ? 'profit-neg' : 'profit-pos'}}">{{item.profitAmount[0] === '-' ? '' : '+'}}{{item.profitAmount}}</text>
+        <text class="pl-rank" wx:if="{{item.handRankDisplay}}">{{item.handRankDisplay}}</text>
+      </block>
+      <text wx:elif="{{item.sittingOut}}" class="pl-out-txt">{{texts.sitting_out_tag}}</text>
+      <text wx:elif="{{item.lastActionDisplay}}" class="pl-act act-{{item.lastActionKey}}">{{item.lastActionDisplay}}</text>
+      <text wx:elif="{{item.folded}}" class="pl-out-txt">{{texts.folded_tag}}</text>
+    </view>
+
+    <!-- 台面筹码（贴在卡片下沿、朝桌心那一侧，顶排两席同一规则） -->
+    <view class="pl-bet" wx:if="{{item.currentBet}}">
+      <text class="pl-bet-dot"></text>
+      <text class="pl-bet-num">{{item.currentBet}}</text>
+    </view>
+  </view>
+</template>
+
+<view class="match-page">
+  <!-- ============ 顶栏 ============ -->
+  <view class="topbar">
+    <view class="tb-left">
+      <text class="tb-hand">#{{table.handNumber}}</text>
+      <view class="tb-phase tb-phase-{{table.phaseKey}}">{{table.phaseDisplay}}</view>
+    </view>
+    <!-- 中段桌况：POT 移到桌面中心后，这里补「盲注 / 桌型」，把原本约 200px 的空白填上；
+         盲注数值与席位数取自引擎常量，语言走 texts，中英文态都不写死。
+         AI 思考时同一槽位互斥显示提示，避免英文长文案把两侧按钮挤出屏。 -->
+    <view class="tb-center">
+      <text class="tb-thinking" wx:if="{{busy}}">{{texts.thinking}}</text>
+      <view class="tb-meta" wx:else>
+        <text class="tb-meta-txt">{{texts.match_blinds_label}} {{table.blindsText}}</text>
+        <text class="tb-meta-sep">·</text>
+        <text class="tb-meta-txt">{{table.seatCount}}{{texts.match_table_suffix}}</text>
+      </view>
+    </view>
+    <view class="tb-right">
+      <view class="tb-btn" bindtap="onToggleHandLog" hover-class="tb-btn-hover">
+        <text>{{texts.tab_hands}}</text>
+        <text class="tb-btn-badge" wx:if="{{table.handResults.length}}">{{table.handResults.length}}</text>
+      </view>
+      <view class="tb-btn tb-btn-gold" bindtap="onOpenOpponents" hover-class="tb-btn-hover">
+        <text>{{texts.tab_opp}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 胜者横幅（固定占位，避免出现/消失时整页跳动） -->
+  <view class="winner-banner" wx:if="{{handEnded && winnerBanner && !matchOver}}">
+    <text class="wb-icon">♛</text>
+    <text class="wb-text">{{winnerBanner}}</text>
+  </view>
+  <view class="winner-banner winner-banner-empty" wx:else></view>
+
+  <!-- ============ 牌桌 ============ -->
+  <view class="table-wrap">
+    <view class="poker-table">
+      <!-- 顶部横排 2 席（seat4 / seat5） -->
+      <view class="seat-row-top">
+        <block wx:for="{{table.topSeats}}" wx:key="seat">
+          <template is="seatCard" data="{{item: item, texts: texts}}"/>
+        </block>
+      </view>
+
+      <!-- 中部：左 3 席 | 桌面中心 | 右 3 席 -->
+      <view class="seat-row-mid">
+        <view class="seat-col seat-col-left">
+          <block wx:for="{{table.leftSeats}}" wx:key="seat">
+            <template is="seatCard" data="{{item: item, texts: texts}}"/>
+          </block>
+        </view>
+
+        <view class="table-center">
+          <!-- 底池牌：顶栏的 POT 与原来那三片装饰筹码合并成桌面中心的唯一焦点。
+               数字本身即以 BB 计（与选手后手、下注同单位），不再重复写单位，中英文态都干净。 -->
+          <view class="center-pot" wx:if="{{table.pot != 0 && table.pot != '0.0'}}">
+            <text class="cp-label">POT</text>
+            <text class="cp-val">{{table.pot}}</text>
+          </view>
+          <!-- 底池为 0 时保留等高占位，沿用 winner-banner 的「出现/消失不跳动」约定 -->
+          <view class="center-pot-ghost" wx:else></view>
+
+          <!-- 公共牌：五张并排。牌面拆成「点数 / 花色」两行：
+               单行「10♥」在放大后的牌宽里必然被裁，拆行后点数可以放心放大，
+               也正是真实扑克牌的排版方式 -->
+          <view class="board-row">
+            <view wx:for="{{table.communityCards}}" wx:key="index" class="board-card {{item.cardClass}} {{item.isNew ? 'deal-anim' : ''}}">
+              <text class="bc-rank">{{item.rankChar}}</text>
+              <text class="bc-suit">{{item.suitChar}}</text>
+            </view>
+            <!-- 未发的牌位占位，保持桌面中心尺寸稳定 -->
+            <view wx:for="{{table.boardSlots}}" wx:key="index" class="board-card board-slot"></view>
+          </view>
+
+          <text class="compliance-text">{{texts.no_gambling}}</text>
+        </view>
+
+        <view class="seat-col seat-col-right">
+          <block wx:for="{{table.rightSeats}}" wx:key="seat">
+            <template is="seatCard" data="{{item: item, texts: texts}}"/>
+          </block>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 底部：自己 ============ -->
+  <view class="bottom-area">
+    <!-- 本轮已投入：贴在 hero 卡片左上角的信息标签，带文字说明；
+         不再是桌沿下孤立居中的「•数字」，也不与桌面 DPGTO 水印上下叠在一起 -->
+    <view class="human-front">
+      <view class="hf-bet" wx:if="{{humanPlayer.currentBet}}">
+        <text class="hf-bet-label">{{texts.match_street_bet}}</text>
+        <text class="hf-bet-num">{{humanPlayer.currentBet}}</text>
+      </view>
+    </view>
+
+    <!-- 人类信息条 -->
+    <view class="hero {{humanPlayer.isActing ? 'hero-active' : ''}} {{humanPlayer.folded ? 'hero-folded' : ''}} {{humanPlayer.isWinner ? 'hero-winner' : ''}}">
+      <view class="hero-left">
+        <view class="hero-av">
+          <text class="hero-av-txt">YOU</text>
+          <view class="hero-d" wx:if="{{humanPlayer.isButton}}">D</view>
+        </view>
+        <view class="hero-meta">
+          <!-- 后手数字与位置标签都以 BB 计；写单位会在 BB 位变成「97 BB BB」，
+               且座位卡上的后手也不带单位，这里保持一致，只保留数字 + 位置 -->
+          <view class="hero-stack-row">
+            <text class="hero-stack">{{humanPlayer.stack}}</text>
+            <text class="hero-pos">{{humanPlayer.position}}</text>
+          </view>
+          <view class="hero-info" wx:if="{{!humanPlayer.folded && (humanPlayer.handQuality || humanPlayer.bestHand || humanPlayer.winRate !== '' || humanPlayer.lastActionDisplay || humanPlayer.handRankDisplay)}}">
+            <text class="hero-tag hq-{{humanPlayer.handQuality === texts.hq_super || humanPlayer.handQuality === texts.hq_strong ? 'hot' : (humanPlayer.handQuality === texts.hq_junk ? 'cold' : '')}}" wx:if="{{humanPlayer.handQuality}}">{{humanPlayer.handQuality}}</text>
+            <text class="hero-tag hq-type" wx:if="{{humanPlayer.bestHand}}">{{humanPlayer.bestHand}}</text>
+            <text class="hero-win" wx:if="{{humanPlayer.winRate !== ''}}">{{texts.win_rate_label}} {{humanPlayer.winRate}}%</text>
+            <text class="hero-act" wx:if="{{humanPlayer.lastActionDisplay}}">{{humanPlayer.lastActionDisplay}}</text>
+            <text class="hero-rank" wx:if="{{humanPlayer.handRankDisplay}}">{{humanPlayer.handRankDisplay}}</text>
+          </view>
+          <view class="hero-info" wx:if="{{humanPlayer.profitAmount}}">
+            <text class="hero-invest">{{texts.invest_label}} {{humanPlayer.totalBet}}</text>
+            <text class="hero-profit {{humanPlayer.profitAmount[0] === '-' ? 'profit-neg' : 'profit-pos'}}">{{humanPlayer.profitAmount[0] === '-' ? '' : '+'}}{{humanPlayer.profitAmount}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="hero-cards">
+        <view wx:for="{{humanPlayer.cards}}" wx:for-item="card" wx:key="index" class="hero-card {{card.cardClass}}">{{card.display}}</view>
+      </view>
+    </view>
+
+    <!-- GTO 建议条 -->
+    <view class="gto-slot">
+      <view class="gto-advice" wx:if="{{isHumanTurn && !showBetPicker && gtoAdvice}}">
+        <view class="gto-head">
+          <text class="gto-badge">GTO</text>
+          <text class="gto-sub">{{gtoAdvice.bestHand}}</text>
+          <text class="gto-sub gto-eq">EQ {{gtoAdvice.winRate}}%</text>
+          <text class="gto-hint">{{texts.gto_hint}}</text>
+        </view>
+        <!-- 每个建议块第一行是「具体动作」，频率条和 EV 退到第二行。
+             旧版三行堆叠时第一行被 flex 压成 0 高，真机上只剩 95% / EV 0.00，
+             用户根本看不出该弃牌还是跟注；这里两行都锁死不收缩。 -->
+        <view class="gto-list">
+          <view wx:for="{{gtoAdvice.actions}}" wx:key="move" class="gto-chip {{item.isTop ? 'gto-chip-top' : ''}}">
+            <view class="gto-line1">
+              <text class="gto-dot gto-tone-{{item.tone}}"></text>
+              <text class="gto-chip-name">{{item.label}}</text>
+              <text class="gto-chip-tag" wx:if="{{item.isTop}}">{{texts.gto_primary}}</text>
+            </view>
+            <view class="gto-line2">
+              <text class="gto-chip-freq">{{item.freq}}%</text>
+              <view class="gto-bar"><view class="gto-bar-fill gto-bar-{{item.tone}}" style="width:{{item.freqWidth}}%"></view></view>
+              <text class="gto-chip-ev">EV {{item.ev}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 行动区（固定高度，防止出手时桌面被拉伸） -->
+    <view class="action-slot">
+      <view class="action-bar" wx:if="{{isHumanTurn && !showBetPicker && !matchOver && !handEnded}}">
+        <button class="act-btn btn-fold" hover-class="act-btn-hover" data-action="fold" bindtap="onActionTap">
+          <text class="ab-t">{{texts.fold}}</text>
+        </button>
+        <button class="act-btn btn-check" hover-class="act-btn-hover" data-action="check" bindtap="onActionTap" wx:if="{{humanPlayer.canCheck}}">
+          <text class="ab-t">{{texts.check}}</text>
+        </button>
+        <button class="act-btn btn-call" hover-class="act-btn-hover" data-action="call" bindtap="onActionTap" wx:if="{{humanPlayer.canCall}}">
+          <text class="ab-t">{{texts.call}}</text>
+          <text class="ab-v" wx:if="{{humanPlayer.toCallText}}">{{humanPlayer.toCallText}}</text>
+        </button>
+        <button class="act-btn btn-bet" hover-class="act-btn-hover" data-action="bet" bindtap="onActionTap" wx:if="{{humanPlayer.canBet}}">
+          <text class="ab-t">{{texts.bet}}</text>
+          <text class="ab-v" wx:if="{{humanPlayer.betTargetText}}">{{humanPlayer.betTargetText}}</text>
+        </button>
+        <button class="act-btn btn-raise" hover-class="act-btn-hover" data-action="raise" bindtap="onActionTap" wx:if="{{humanPlayer.canRaise}}">
+          <text class="ab-t">{{texts.raise}}</text>
+          <text class="ab-v" wx:if="{{humanPlayer.raiseTargetText}}">{{humanPlayer.raiseTargetText}}</text>
+        </button>
+        <button class="act-btn btn-allin" hover-class="act-btn-hover" data-action="all_in" bindtap="onActionTap">
+          <text class="ab-t">{{texts.all_in}}</text>
+        </button>
+      </view>
+
+      <!-- 下注选择器：标题行说明当前尺度（下注 / 3Bet / 4Bet），快捷尺度按场景动态生成 -->
+      <view class="bet-picker" wx:if="{{showBetPicker}}">
+        <view class="bet-head">
+          <text class="bet-level">{{betLevelName}}</text>
+          <text class="bet-ctx">{{betContext}}</text>
+          <view class="bet-close" bindtap="onBetCancel">✕</view>
+        </view>
+
+        <view class="bet-presets">
+          <view wx:for="{{betPresets}}" wx:key="label" class="bet-preset {{betAmount == item.value ? 'bet-preset-on' : ''}}" data-value="{{item.value}}" bindtap="onBetPreset">
+            <text class="bp-label">{{item.label}}</text>
+            <text class="bp-amt">{{item.amountText}}</text>
+          </view>
+        </view>
+
+        <view class="bet-slider">
+          <slider class="bet-range" min="{{betMin}}" max="{{betMax}}" step="{{betSliderStep}}" value="{{betAmount}}" activeColor="#e3c274" backgroundColor="rgba(255,255,255,0.14)" block-color="#f2d68e" block-size="22" bindchange="onBetSliderChange" />
+        </view>
+
+        <view class="bet-confirm-row">
+          <view class="bet-amount-box">
+            <text class="bet-amount">{{betAmountText}}</text>
+            <text class="bet-amount-unit">{{texts.bb_unit}}</text>
+            <text class="bet-ratio" wx:if="{{betPotRatio}}">{{betPotRatio}}% {{texts.pot_label}}</text>
+          </view>
+          <button class="act-btn btn-confirm" hover-class="act-btn-hover" bindtap="onBetConfirm">{{texts.confirm_bet}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 右侧抽屉：行动记录 / 对手 ============ -->
+  <view class="side-mask" wx:if="{{showActionLog}}" bindtap="onToggleActionLog"></view>
+  <view class="side-drawer side-drawer-right {{showActionLog ? 'side-drawer-open' : ''}}">
+    <view class="side-header">
+      <view class="side-tabs">
+        <view class="side-tab-item {{rightTab === 'log' ? 'side-tab-item-on' : ''}}" data-tab="log" bindtap="onSwitchRightTab">{{texts.tab_action}}</view>
+        <view class="side-tab-item {{rightTab === 'opp' ? 'side-tab-item-on' : ''}}" data-tab="opp" bindtap="onSwitchRightTab">{{texts.tab_opp}}</view>
+      </view>
+      <view class="side-close" bindtap="onToggleActionLog">✕</view>
+    </view>
+    <scroll-view scroll-y="true" class="side-body">
+      <block wx:if="{{rightTab === 'log'}}">
+        <view wx:if="{{table.actionLog.length === 0}}" class="side-empty">
+          <text class="text-muted">—</text>
+        </view>
+        <view wx:for="{{table.actionLog}}" wx:key="index" class="log-entry {{item.isHuman ? 'log-human' : ''}}">
+          <text class="log-phase">{{item.phase}}</text>
+          <text class="log-text">{{item.position}} {{item.name}} {{item.action}}{{item.amountText}}</text>
+        </view>
+      </block>
+      <block wx:else>
+        <text class="opp-hint">{{texts.opp_hint}}</text>
+        <view wx:for="{{opponents}}" wx:key="seat" class="opp-item {{item.isActing ? 'opp-item-acting' : ''}} {{item.folded ? 'opp-item-folded' : ''}}">
+          <view class="opp-avatar style-{{item.styleKey}}">{{item.initial}}</view>
+          <view class="opp-main">
+            <view class="opp-line1">
+              <text class="opp-name">{{item.name}}</text>
+              <text class="opp-style style-{{item.styleKey}}">{{item.styleName}}</text>
+              <text class="opp-stack">{{item.stack}}</text>
+            </view>
+            <text class="opp-desc">{{item.styleDesc}}</text>
+            <view class="opp-stats">
+              <text class="opp-pos-stat">{{item.position}}</text>
+              <text class="opp-stat">VPIP {{item.vpip}}%</text>
+              <text class="opp-stat">PFR {{item.pfr}}%</text>
+            </view>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+  </view>
+
+  <!-- ============ 左侧抽屉：每手战绩 ============ -->
+  <view class="side-mask" wx:if="{{showHandLog}}" bindtap="onToggleHandLog"></view>
+  <view class="side-drawer side-drawer-left {{showHandLog ? 'side-drawer-open' : ''}}">
+    <view class="side-header">
+      <text class="side-title">{{texts.log_tab_hands}}</text>
+      <view class="side-close" bindtap="onToggleHandLog">✕</view>
+    </view>
+    <scroll-view scroll-y="true" class="side-body">
+      <view wx:if="{{table.handResults.length === 0}}" class="side-empty">
+        <text class="text-muted">—</text>
+      </view>
+      <view wx:for="{{table.handResults}}" wx:key="handNumber" class="result-entry" data-idx="{{index}}" bindtap="onShowHandDetail">
+        <view class="result-row1">
+          <text class="result-hand">{{texts.hand_label}} #{{item.handNumber}}</text>
+          <text class="result-profit {{item.myProfit >= 0 ? 'profit-pos' : 'profit-neg'}}">{{item.myProfitText}}</text>
+        </view>
+        <view class="result-cards-stack">
+          <view class="result-cards-block">
+            <text class="result-cards-label">{{texts.your_hand}}</text>
+            <view class="result-cards">
+              <view wx:for="{{item.myHand}}" wx:for-item="card" wx:key="index" class="mini-card result-hand-card {{card.cardClass}}">{{card.display}}</view>
+            </view>
+          </view>
+          <view class="result-cards-block">
+            <text class="result-cards-label">{{texts.board_cards}}</text>
+            <view class="result-cards">
+              <view wx:for="{{item.boardCards}}" wx:for-item="card" wx:key="index" class="mini-card result-hand-card {{card.cardClass}}">{{card.display}}</view>
+            </view>
+          </view>
+        </view>
+        <view class="result-row2">
+          <text wx:for="{{item.winners}}" wx:for-item="w" wx:key="seat" class="result-winner {{w.seat === 0 ? 'result-winner-me' : ''}}">
+            {{w.name}} +{{w.amount}}
+          </text>
+        </view>
+        <view class="result-tap-hint">{{texts.view_detail}} ›</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ============ 手牌详情浮层 ============ -->
+  <view class="detail-overlay" wx:if="{{showDetail && currentDetail}}" bindtap="onCloseDetail">
+    <view class="detail-card" catchtap="">
+      <view class="detail-header">
+        <text class="detail-title">{{texts.hand_label}} #{{currentDetail.handNumber}}</text>
+        <view class="detail-close" bindtap="onCloseDetail">✕</view>
+      </view>
+      <scroll-view scroll-y="true" class="detail-scroll">
+        <view class="detail-summary">
+          <view class="ds-main">
+            <text class="ds-label">{{texts.profit_label}}</text>
+            <text class="ds-profit {{currentDetail.myProfit >= 0 ? 'profit-pos' : 'profit-neg'}}">{{currentDetail.myProfitText}}</text>
+          </view>
+          <view class="ds-sub">
+            <text class="ds-item">{{texts.invest_label}} {{currentDetail.myTotalBet}}</text>
+            <text class="ds-item">{{texts.wonback_label}} {{currentDetail.myWonAmount}}</text>
+            <text class="ds-item">{{texts.pot_label}} {{currentDetail.pot}}</text>
+            <text class="ds-item">{{currentDetail.endedByLabel}}</text>
+          </view>
+        </view>
+
+        <view class="detail-section">
+          <text class="detail-section-title">{{texts.board_cards}}</text>
+          <view class="detail-board">
+            <view wx:for="{{currentDetail.boardCards}}" wx:key="index" class="mini-card detail-board-card {{item.cardClass}}">{{item.display}}</view>
+          </view>
+        </view>
+
+        <view class="detail-section">
+          <text class="detail-section-title">{{texts.action_line}}</text>
+          <view class="pm-table">
+            <view class="pm-row pm-head">
+              <view class="pm-cell pm-c-player"><text class="pm-h">{{texts.player_label}}</text></view>
+              <view class="pm-cell pm-c-cards"><text class="pm-h">{{texts.hand_label_short}}</text></view>
+              <view class="pm-cell pm-c-act"><text class="pm-h">{{texts.preflop_short}}</text></view>
+              <view class="pm-cell pm-c-act"><text class="pm-h">{{texts.flop_short}}</text></view>
+              <view class="pm-cell pm-c-act"><text class="pm-h">{{texts.turn_short}}</text></view>
+              <view class="pm-cell pm-c-act"><text class="pm-h">{{texts.river_short}}</text></view>
+              <view class="pm-cell pm-c-res"><text class="pm-h">{{texts.result_label}}</text></view>
+            </view>
+            <block wx:for="{{currentDetail.playerMatrix}}" wx:key="colIndex">
+              <view class="pm-row {{item.isHuman ? 'pm-row-human' : ''}} {{item.isWinner ? 'pm-row-winner' : ''}} {{item.folded ? 'pm-row-folded' : ''}}">
+                <view class="pm-cell pm-c-player">
+                  <text class="pm-pos">{{item.position}}</text>
+                  <text class="pm-name">{{item.name}}</text>
+                </view>
+                <view class="pm-cell pm-c-cards">
+                  <view class="pm-hand-cards">
+                    <view wx:for="{{item.cards}}" wx:for-item="card" wx:key="index" class="mini-card pm-card {{card.cardClass}}">{{card.display}}</view>
+                  </view>
+                </view>
+                <view class="pm-cell pm-c-act">
+                  <text class="pm-act {{item.preflop === '' ? 'pm-act-empty' : ''}}">{{item.preflop || '·'}}</text>
+                </view>
+                <view class="pm-cell pm-c-act">
+                  <text class="pm-act {{item.flop === '' ? 'pm-act-empty' : ''}}">{{item.flop || '·'}}</text>
+                </view>
+                <view class="pm-cell pm-c-act">
+                  <text class="pm-act {{item.turn === '' ? 'pm-act-empty' : ''}}">{{item.turn || '·'}}</text>
+                </view>
+                <view class="pm-cell pm-c-act">
+                  <text class="pm-act {{item.river === '' ? 'pm-act-empty' : ''}}">{{item.river || '·'}}</text>
+                </view>
+                <view class="pm-cell pm-c-res">
+                  <view class="pm-res">
+                    <text wx:if="{{item.folded}}" class="pm-tag pm-f">{{texts.folded_tag}}</text>
+                    <text wx:if="{{item.allIn}}" class="pm-tag pm-a">{{texts.allin_tag}}</text>
+                    <text wx:if="{{item.handRank}}" class="pm-rank">{{item.handRank}}</text>
+                    <text wx:if="{{item.isWinner}}" class="pm-won">+{{item.won}}</text>
+                  </view>
+                </view>
+              </view>
+            </block>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 对局结束 -->
+  <view class="result-overlay" wx:if="{{matchOver}}">
+    <view class="result-card">
+      <text class="result-title text-accent">{{matchOverSummary}}</text>
+      <button class="btn-primary mt-20" bindtap="onResetMatch">{{texts.reset_match}}</button>
+    </view>
+  </view>
+
+  <!-- 重置：与顶栏「战绩 / 对手」同一套玻璃胶囊（细金边 + 暖金文字）。
+       旧版是一颗孤零零的空心圆浮在绿色桌面上，像没填内容的占位洞；
+       改成明确写「重开」的紧凑胶囊，辨识度和整体感都更好。
+       视觉只有 26px 高，外层的 88rpx（44px）透明热区仍按微信建议留足。 -->
+  <view class="reset-fab" bindtap="onResetMatch" hover-class="reset-fab-hover"
+        hover-start-time="0" hover-stay-time="90" wx:if="{{!matchOver}}">
+    <view class="rf-pill">
+      <image class="rf-icon" src="/assets/icons/reset.png" mode="aspectFit" />
+      <text class="rf-text">{{texts.reset_short}}</text>
+    </view>
+  </view>
+</view>

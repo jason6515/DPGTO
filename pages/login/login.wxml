@@ -1,0 +1,132 @@
+<view class="lg-page">
+  <!-- 顶部氛围光 -->
+  <view class="lg-aurora lg-aurora-a"></view>
+  <view class="lg-aurora lg-aurora-b"></view>
+
+  <!-- 品牌区 -->
+  <view class="lg-brand">
+    <view class="lg-logo">
+      <view class="lg-logo-halo"></view>
+      <text class="lg-logo-suit">♠</text>
+    </view>
+    <text class="lg-brand-title">{{isEdit ? texts.login_edit_title : texts.login_title}}</text>
+    <text class="lg-brand-sub">{{isEdit ? texts.login_edit_desc : texts.login_desc}}</text>
+  </view>
+
+  <!-- 资料卡 -->
+  <view class="lg-card">
+    <!-- 当前头像 -->
+    <view class="lg-avatar-wrap">
+      <view class="lg-avatar-ring {{customAvatar ? 'is-custom' : ''}}">
+        <image class="lg-avatar" src="{{avatarUrl}}" mode="aspectFill"></image>
+      </view>
+    </view>
+
+    <!-- 预置头像 -->
+    <view class="lg-presets">
+      <view
+        class="lg-preset {{(!customAvatar && index === presetIndex) ? 'is-active' : ''}}"
+        wx:for="{{presets}}"
+        wx:key="id"
+        data-index="{{index}}"
+        bindtap="onPickPreset"
+        hover-class="lg-preset-hover"
+      >
+        <image class="lg-preset-img" src="{{item.src}}" mode="aspectFill"></image>
+        <view class="lg-preset-tick" wx:if="{{!customAvatar && index === presetIndex}}">✓</view>
+      </view>
+    </view>
+
+    <!-- 微信头像：仅在后台已声明「用户信息」隐私 scope 时渲染（config.enableWechatProfile） -->
+    <button
+      wx:if="{{enableWechatProfile}}"
+      class="lg-wechat-btn"
+      open-type="chooseAvatar"
+      bindchooseavatar="onChooseAvatar"
+      bindtap="onWechatAvatarTap"
+      binderror="onAvatarError"
+      hover-class="none"
+    >
+      <text class="lg-wechat-dot">◎</text>
+      <text>{{texts.login_wechat_avatar}}</text>
+    </button>
+
+    <view class="lg-divider"></view>
+
+    <!-- 昵称 -->
+    <view class="lg-field">
+      <text class="lg-field-label">{{texts.login_nickname_label}}</text>
+      <!-- type="nickname" 会调用 showNicknameAccessory（同样受隐私 scope 约束），未声明时降级为普通输入 -->
+      <input
+        class="lg-input"
+        type="{{enableWechatProfile ? 'nickname' : 'text'}}"
+        value="{{nickName}}"
+        placeholder="{{texts.login_placeholder_nickname}}"
+        placeholder-class="lg-placeholder"
+        maxlength="12"
+        cursor-spacing="32"
+        confirm-type="done"
+        bindinput="onNicknameInput"
+        bindconfirm="onLogin"
+      />
+      <text class="lg-counter" wx:if="{{nickLen >= 9}}">{{nickLen}}/12</text>
+      <view class="lg-random" bindtap="onRandomName" hover-class="lg-random-hover">
+        <text class="lg-random-icon">✦</text>
+        <text>{{texts.login_random_name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 登录权益（编辑资料时隐藏） -->
+  <view class="lg-benefits" wx:if="{{!isEdit}}">
+    <view class="lg-benefit" wx:for="{{benefits}}" wx:key="id">
+      <view class="lg-benefit-icon">{{item.icon}}</view>
+      <view class="lg-benefit-main">
+        <text class="lg-benefit-title">{{item.title}}</text>
+        <text class="lg-benefit-sub">{{item.sub}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 协议 -->
+  <view class="lg-agree" wx:if="{{!isEdit}}" bindtap="onToggleAgree">
+    <view class="lg-checkbox {{agreed ? 'is-on' : ''}}">
+      <text class="lg-checkbox-tick" wx:if="{{agreed}}">✓</text>
+    </view>
+    <view class="lg-agree-text">
+      <text>{{texts.login_agree_prefix}}</text>
+      <text class="lg-link" catchtap="onOpenTerms">{{texts.login_terms}}</text>
+      <text>{{texts.login_agree_and}}</text>
+      <text class="lg-link" catchtap="onOpenPrivacy">{{texts.login_privacy}}</text>
+    </view>
+  </view>
+
+  <!-- 主按钮 -->
+  <button
+    class="lg-submit {{canSubmit ? '' : 'is-dim'}} {{loading ? 'is-loading' : ''}} {{shake ? 'is-shake' : ''}}"
+    bindtap="onLogin"
+    hover-class="lg-submit-hover"
+  >
+    {{loading ? texts.login_loading : (isEdit ? texts.login_save : texts.login_button)}}
+  </button>
+
+  <!-- 游客入口 -->
+  <view class="lg-guest" wx:if="{{!isEdit}}" bindtap="onSkip" hover-class="lg-guest-hover">
+    <text>{{texts.login_skip}}</text>
+  </view>
+
+  <view class="lg-safe"></view>
+
+  <!-- 协议弹层 -->
+  <view class="lg-mask" wx:if="{{sheet.show}}" bindtap="onCloseSheet" catchtouchmove="noop"></view>
+  <view class="lg-sheet" wx:if="{{sheet.show}}" catchtouchmove="noop">
+    <view class="lg-sheet-head">
+      <text class="lg-sheet-title">{{sheet.title}}</text>
+      <view class="lg-sheet-close" bindtap="onCloseSheet">✕</view>
+    </view>
+    <scroll-view class="lg-sheet-body" scroll-y>
+      <text class="lg-sheet-text" user-select="{{true}}">{{sheet.content}}</text>
+    </scroll-view>
+    <view class="lg-sheet-btn" bindtap="onCloseSheet">{{texts.login_got_it}}</view>
+  </view>
+</view>

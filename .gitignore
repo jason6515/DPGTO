@@ -1,0 +1,26 @@
+# ===== 微信开发者工具私有配置（含本地条件编译、个人设置）=====
+project.private.config.json
+
+# ===== WorkBuddy 工作区数据（进度日志 / 备份 / 探针，非小程序源码）=====
+.workbuddy/
+
+# ===== 历史原生工程（Android / iOS，小程序版本无关，工作区已删除）=====
+GTOStrategyTrainer/
+PokerGTOTrainer/
+
+# ===== 依赖与构建产物 =====
+node_modules/
+miniprogram_npm/
+dist/
+build/
+
+# ===== 日志与临时文件 =====
+*.log
+_test_out.txt
+.DS_Store
+Thumbs.db
+
+# ===== 编辑器临时文件 =====
+.idea/
+.vscode/
+*.swp

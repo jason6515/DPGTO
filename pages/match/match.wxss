@@ -1,0 +1,1996 @@
+/* match.wxss — 9 人桌对战页
+   设计目标：375pt 竖屏下 9 席同屏仍保持可读。做法是「桌面只留必须看见的信息」，
+   风格/战绩/详细行动全部收进抽屉；配色收敛到墨绿底 + 金色强调 + 四种动作色。 */
+
+.match-page {
+  --gold: #e3c274;
+  --gold-soft: rgba(227, 194, 116, 0.16);
+  --gold-line: rgba(227, 194, 116, 0.28);
+  --t1: #edf3f0;
+  --t2: rgba(237, 243, 240, 0.66);
+  --t3: rgba(237, 243, 240, 0.40);
+  --line: rgba(255, 255, 255, 0.09);
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--t1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: radial-gradient(120% 62% at 50% 0%, #123a2c 0%, #0a1f18 56%, #061310 100%);
+}
+
+/* ============ 顶栏 ============ */
+.topbar {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18rpx;
+  background: linear-gradient(180deg, rgba(6, 19, 16, 0.97), rgba(6, 19, 16, 0.70));
+  border-bottom: 1rpx solid rgba(227, 194, 116, 0.14);
+}
+.tb-left {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+}
+.tb-hand {
+  font-size: 24rpx;
+  font-weight: 900;
+  color: rgba(237, 243, 240, 0.60);
+  letter-spacing: 0.5rpx;
+  font-variant-numeric: tabular-nums;
+}
+.tb-phase {
+  font-size: 23rpx;
+  font-weight: 800;
+  line-height: 30rpx;
+  padding: 0 12rpx;
+  border-radius: 8rpx;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--t2);
+}
+.tb-phase-preflop { background: rgba(110, 145, 200, 0.20); color: #a8c4e8; }
+.tb-phase-flop { background: rgba(70, 175, 130, 0.20); color: #8ae0b0; }
+.tb-phase-turn { background: rgba(205, 165, 80, 0.22); color: #e8cc84; }
+.tb-phase-river { background: rgba(210, 120, 90, 0.22); color: #f0a888; }
+.tb-phase-showdown { background: rgba(175, 130, 220, 0.22); color: #cba8ee; }
+
+/* 底池已移到桌面中心（.center-pot）：顶栏中段改成「桌况槽」——
+   平时显示盲注结构与桌型，AI 思考时同一槽位显示提示（互斥、等高、不跳动）。
+   左右两段锁死不收缩，中段独占剩余宽度，英文长文案也不会把按钮挤出屏。 */
+.tb-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.tb-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  white-space: nowrap;
+}
+.tb-meta-txt {
+  font-size: 22rpx;
+  font-weight: 800;
+  letter-spacing: 0.2rpx;
+  color: rgba(233, 243, 237, 0.80);
+  white-space: nowrap;
+}
+.tb-meta-sep {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: rgba(227, 194, 116, 0.70);
+}
+
+.tb-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.tb-thinking {
+  font-size: 23rpx;
+  font-weight: 800;
+  color: #7fe0b0;
+  white-space: nowrap;
+}
+.tb-btn {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  height: 46rpx;
+  padding: 0 14rpx;
+  border-radius: 23rpx;
+  font-size: 23rpx;
+  font-weight: 800;
+  color: var(--t2);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1rpx solid rgba(255, 255, 255, 0.10);
+}
+.tb-btn-gold {
+  color: #f2d79a;
+  background: rgba(227, 194, 116, 0.14);
+  border-color: rgba(227, 194, 116, 0.32);
+}
+.tb-btn-hover { opacity: 0.6; }
+.tb-btn-badge {
+  font-size: 23rpx;
+  font-weight: 800;
+  color: rgba(227, 194, 116, 0.85);
+}
+
+/* ============ 胜者横幅 ============ */
+.winner-banner {
+  flex-shrink: 0;
+  height: 34rpx;
+  margin: 4rpx 18rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 0 14rpx;
+  border-radius: 10rpx;
+  background: linear-gradient(90deg, rgba(227, 194, 116, 0.04), rgba(227, 194, 116, 0.16), rgba(227, 194, 116, 0.04));
+  border-top: 1rpx solid rgba(227, 194, 116, 0.22);
+  border-bottom: 1rpx solid rgba(227, 194, 116, 0.22);
+  font-size: 23rpx;
+  font-weight: 800;
+  color: #f2d79a;
+}
+.winner-banner-empty {
+  background: transparent;
+  border-color: transparent;
+}
+.wb-icon { color: var(--gold); }
+.wb-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============ 牌桌 ============ */
+.table-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  /* 左右只留 2rpx：这两边挤掉的每一像素都还给中列（公牌区越宽越不挤） */
+  padding: 4rpx 2rpx 0;
+}
+.poker-table {
+  min-width: 0;
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 6rpx 2rpx 16rpx;
+}
+/* 桌布用伪元素铺底，避免圆角裁掉骑在桌沿上的座位卡 */
+.poker-table::before {
+  content: '';
+  position: absolute;
+  /* 不要负外扩：伪元素也是布局盒，left/right 为负会把整页撑出 2px 横向滚动 */
+  left: 0;
+  right: 0;
+  top: 24rpx;
+  bottom: 18rpx;
+  border-radius: 50% / 44%;
+  background: radial-gradient(72% 64% at 50% 47%, #15543c 0%, #0f3c2b 54%, #08251c 100%);
+  box-shadow:
+    inset 0 0 64rpx rgba(0, 0, 0, 0.55),
+    0 0 0 3rpx rgba(227, 194, 116, 0.24),
+    0 0 0 13rpx rgba(5, 17, 13, 0.92),
+    0 0 0 15rpx rgba(227, 194, 116, 0.10),
+    0 12rpx 30rpx rgba(0, 0, 0, 0.45);
+}
+
+/* 牌桌印花：真牌桌中央的徽标，同时填补桌面下半部留白 */
+.seat-row-top {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  /* 顶排两席不再贴屏幕左右边缘：内移到约 1/3、2/3 处，
+     九席顺着桌面椭圆排布，顶部两角不再被卡死、中段也更透气。
+     左右等距内移，保证两侧严格镜像。 */
+  padding: 0 116rpx;
+}
+.seat-row-mid {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 让「顶排底边 → 第一张中列卡」的间距 ≈ 「中列卡与卡」的间距，
+     整列 4 张卡从上到下节奏一致（原来的空隙是卡间的两倍多，很显眼） */
+  margin-top: 46rpx;
+}
+.seat-col {
+  align-self: stretch;          /* 撑满中段高度，三张卡才有均分空间 */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6rpx 0;
+}
+.seat-col-left { align-items: flex-start; }
+.seat-col-right { align-items: flex-end; }
+
+/* ============ 座位卡 ============ */
+/* 结构：上排 [头像 | 名字 / 位置·后手]，下排 [打法风格 | 当前动作]，台面筹码贴下沿。
+   左右两半边由 side-l / side-r 互为镜像，文字永远朝向桌心。 */
+.pl {
+  position: relative;
+  flex-shrink: 0;
+  width: 202rpx;
+  height: 126rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  /* 左右内边距必须完全相等：镜像是「整卡翻面」，任何左右差值都会让两侧元素错开 0.5px */
+  /* 左右内边距收到 9rpx：内宽 202-18=184 与原 208-24 完全一致，避免「UTG2·167.6」贴边裁切 */
+  padding: 9rpx 9rpx 8rpx 9rpx;
+  box-sizing: border-box;
+  border-radius: 16rpx;
+  background: linear-gradient(168deg, #1a3327 0%, #0a1911 62%, #07140e 100%);
+  border: 1rpx solid rgba(227, 194, 116, 0.20);
+  box-shadow:
+    0 5rpx 14rpx rgba(0, 0, 0, 0.52),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.10);
+  /* 小字号在深色渐变上容易发虚，抗锯齿 + 微投影能让笔画更实 */
+  -webkit-font-smoothing: antialiased;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.pl-active {
+  border-color: rgba(110, 224, 168, 0.80);
+  animation: seatPulse 1.9s ease-in-out infinite;
+}
+@keyframes seatPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2rpx rgba(110, 224, 168, 0.34),
+      0 0 18rpx rgba(110, 224, 168, 0.22),
+      0 5rpx 14rpx rgba(0, 0, 0, 0.52);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3rpx rgba(110, 224, 168, 0.55),
+      0 0 30rpx rgba(110, 224, 168, 0.38),
+      0 5rpx 14rpx rgba(0, 0, 0, 0.52);
+  }
+}
+.pl-winner {
+  border-color: rgba(240, 205, 120, 0.86);
+  box-shadow:
+    0 0 0 2rpx rgba(240, 205, 120, 0.44),
+    0 0 24rpx rgba(240, 205, 120, 0.28);
+}
+/* 弃牌只做轻降权：0.66 时「位置·后手」那行几乎看不见，看起来像信息缺失 */
+.pl-folded { opacity: 0.82; }
+.pl-out { opacity: 0.72; }
+/* 庄家席位给一圈极淡金边，一眼能认出 D 属于哪张卡 */
+.pl-btn { border-color: rgba(227, 194, 116, 0.42); }
+
+.pl-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  /* 头像与信息列之间只留 1px，把宽度尽量让给「UTG2·167.6」这种最长组合 */
+  gap: 2rpx;
+}
+.pl-av {
+  position: relative;
+  flex-shrink: 0;
+  width: 38rpx;
+  height: 38rpx;
+  box-sizing: border-box;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #2f5f4c, #163428);
+  border: 2rpx solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 2rpx 7rpx rgba(0, 0, 0, 0.38);
+}
+.pl-av-txt {
+  font-size: 23rpx;
+  font-weight: 800;
+  line-height: 1;
+  color: #eaf7f0;
+  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.45);
+}
+
+/* D 庄家徽章：象牙白圆片 + 深棕字，独立于头像，是 .pl 的直接子元素。
+   位置 = 卡片「朝桌心」那条边的上角：左半边右上角、右半边左上角，
+   水平方向大半骑在卡外、竖直方向大半悬在卡上沿之上，正好落在名字起笔之前，
+   因此两侧严格镜像且不会压住名字、位置或后手数字。
+   上一版挂在头像角上，右半边正好把「后手」数字盖掉，这是返工的根因。 */
+.pl-d {
+  position: absolute;
+  /* 卡片等比缩矮后名字盒子上移，D 要再往卡外提到 -28rpx，使其底边仍在名字盒顶之上，不压字 */
+  top: -28rpx;
+  right: -4rpx;
+  left: auto;
+  bottom: auto;
+  z-index: 4;
+  width: 34rpx;
+  height: 34rpx;
+  box-sizing: border-box;
+  border-radius: 50%;
+  font-size: 24rpx;
+  font-weight: 900;
+  line-height: 30rpx;
+  text-align: center;
+  color: #3a2a10;
+  background: linear-gradient(180deg, #fdf9ec, #ded1ae);
+  border: 2rpx solid #0d1d16;
+  box-shadow: 0 3rpx 8rpx rgba(0, 0, 0, 0.58);
+}
+.side-r .pl-d {
+  left: -4rpx;
+  right: auto;
+}
+/* 顶排两席整体上移后，头顶紧贴顶栏，D 再挂在卡片上沿会顶到顶栏；
+   这两席改钉在「朝桌心」那条边的中点（半悬在卡外），
+   与下方台面筹码（卡底）互不遮挡，左右仍严格镜像。 */
+.seat-row-top .pl-d {
+  top: 50%;
+  bottom: auto;
+  /* 卡片只有 202rpx 宽，卡内右侧就是「位置·后手」那行；
+     D 必须整枚悬到卡外（-28rpx）才不会压住后手数字 */
+  right: -28rpx;
+  left: auto;
+  transform: translateY(-50%);
+}
+.seat-row-top .side-r .pl-d {
+  left: -28rpx;
+  right: auto;
+}
+
+.pl-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* 名字与「位置·后手」行都用 align-self:stretch 撑满信息列，
+     两侧盒子结构完全一致，只靠 text-align / flex-direction 翻方向 —— 这才是严格镜像 */
+  align-items: flex-start;
+  gap: 3rpx;
+}
+.pl-name {
+  align-self: stretch;
+  font-size: 28rpx;
+  font-weight: 800;
+  letter-spacing: -0.45rpx;
+  line-height: 1.18;
+  color: #ffffff;
+  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 位置·后手这一行撑满信息列，两端都从「贴头像的那一侧」起排；
+   镜像侧靠 flex-direction: row-reverse 把两项顺序也翻过来，才是真镜像 */
+.pl-sub {
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 2rpx;
+  overflow: hidden;
+}
+.pl-pos {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: rgba(232, 245, 238, 0.96);
+}
+/* 位置与筹码之间加一个分隔点，避免读成一串 */
+.pl-pos::after {
+  content: '·';
+  color: rgba(228, 242, 234, 0.56);
+}
+.pl-stack {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  font-weight: 900;
+  letter-spacing: -0.35rpx;
+  color: #ffdb90;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.4);
+}
+
+.pl-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 5rpx;
+  height: 29rpx;
+  overflow: hidden;
+}
+/* 打法风格徽章：颜色跟着人格走，与头像描边同色系 */
+.pl-style {
+  flex-shrink: 0;
+  padding: 0 6rpx;
+  box-sizing: border-box;
+  border-radius: 5rpx;
+  font-size: 23rpx;
+  font-weight: 800;
+  line-height: 26rpx;
+  white-space: nowrap;
+  color: #f2d79a;
+  background: rgba(227, 194, 116, 0.18);
+  border: 1rpx solid rgba(227, 194, 116, 0.32);
+}
+.st-tag .pl-style { color: #f5dda6; background: rgba(227, 194, 116, 0.20); border-color: rgba(227, 194, 116, 0.38); }
+.st-lag .pl-style { color: #ffbb8a; background: rgba(255, 150, 80, 0.20); border-color: rgba(255, 150, 80, 0.40); }
+.st-tp .pl-style { color: #b4ddf7; background: rgba(120, 190, 240, 0.18); border-color: rgba(120, 190, 240, 0.38); }
+.st-lp .pl-style { color: #cdc2fa; background: rgba(160, 140, 235, 0.20); border-color: rgba(160, 140, 235, 0.40); }
+.st-maniac .pl-style { color: #ffabab; background: rgba(255, 100, 100, 0.20); border-color: rgba(255, 100, 100, 0.40); }
+.st-nit .pl-style { color: #c6d2cc; background: rgba(160, 175, 168, 0.18); border-color: rgba(160, 175, 168, 0.34); }
+
+/* 风格用头像描边色再强化一层 */
+.st-tag .pl-av { border-color: rgba(227, 194, 116, 0.82); background: linear-gradient(160deg, #4a3f22, #241c0c); }
+.st-lag .pl-av { border-color: rgba(255, 150, 80, 0.82); background: linear-gradient(160deg, #4d3018, #241505); }
+.st-tp .pl-av { border-color: rgba(120, 190, 240, 0.82); background: linear-gradient(160deg, #1e3a4c, #0d1e28); }
+.st-lp .pl-av { border-color: rgba(160, 140, 235, 0.82); background: linear-gradient(160deg, #302a4d, #161327); }
+.st-maniac .pl-av { border-color: rgba(255, 100, 100, 0.84); background: linear-gradient(160deg, #4c1f1f, #240c0c); }
+.st-nit .pl-av { border-color: rgba(160, 175, 168, 0.66); background: linear-gradient(160deg, #2c3934, #131c19); }
+
+.pl-act {
+  font-size: 25rpx;
+  font-weight: 800;
+  line-height: 26rpx;
+  padding: 0 6rpx;
+  box-sizing: border-box;
+  border-radius: 6rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.act-fold { color: #f6a3a3; background: rgba(200, 60, 60, 0.24); }
+.act-check { color: #bcC8c2; background: rgba(160, 175, 168, 0.18); }
+.act-call { color: #98d3f5; background: rgba(70, 150, 200, 0.24); }
+.act-bet,
+.act-raise { color: #ffe699; background: rgba(227, 194, 116, 0.22); }
+.act-all_in { color: #ffbf80; background: rgba(230, 120, 30, 0.26); }
+
+.pl-mc-row {
+  display: flex;
+  gap: 2rpx;
+  flex-shrink: 0;
+}
+.pl-mc {
+  width: 24rpx;
+  height: 30rpx;
+  border-radius: 4rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23rpx;
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(180deg, #fdfbf5, #e8e2d3);
+  color: #16161a;
+}
+.pl-mc.card-red { color: #c0392b; }
+.pl-mc.card-black { color: #16161a; }
+.pl-mc.card-back { background: linear-gradient(135deg, #2a5f8a, #123449); }
+
+/* ============================================
+   摊牌态座位卡：把「猜不到的花色」变成能读出来的两张牌
+   旧版 pl-mc 只有 24×30rpx（12×15px）且只渲染点数，♥ 与 ♦ 都靠红色文字，
+   完全分不出来。摊牌后位置 / 后手 / 风格徽章都已无意义，全部收起，
+   把整张卡让给牌面；卡片总高仍为 126rpx，9 席几何不位移。
+   ============================================ */
+.pl-revealed .pl-av,
+.pl-revealed .pl-sub { display: none; }
+
+/* 卡片内宽实测 90px：两张牌 + 盈亏必须一起塞进来。
+   旧版 22px 牌 ×2 + 13px 粗体「+13.1」(47.6px) 会溢出 7px；
+   这里把牌宽收到 20px、盈亏收到 11px 并允许收缩省略，任何金额都不撑破卡片。 */
+.pl-revealed .pl-foot {
+  height: 58rpx;
+  gap: 2rpx;
+  overflow: visible;
+}
+
+.pl-revealed .pl-mc-row { gap: 2rpx; }
+
+.pl-revealed .pl-mc {
+  width: 40rpx;
+  height: 56rpx;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  border-radius: 6rpx;
+  border: 1rpx solid rgba(20, 30, 24, 0.18);
+  box-shadow: 0 2rpx 5rpx rgba(0, 0, 0, 0.30);
+}
+
+/* 点数 / 花色分行：10♥ 这种两位点数也不会被 22px 的牌宽裁掉 */
+.pl-revealed .mc-rank { font-size: 26rpx; font-weight: 900; line-height: 1.05; }
+.pl-revealed .mc-suit { font-size: 24rpx; font-weight: 800; line-height: 1.05; }
+.pl-revealed .pl-profit {
+  font-size: 22rpx;
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-profit {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.pl-rank {
+  min-width: 0;
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 26rpx;
+  padding: 0 5rpx;
+  border-radius: 4rpx;
+  color: #b7e3cd;
+  background: rgba(120, 200, 165, 0.16);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-out-txt {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: rgba(228, 242, 234, 0.82);
+}
+
+/* ============ 左右镜像 ============
+   以桌面中轴为界：右半边卡片把头像列翻到右侧，文字、动作行、徽章统一反向，
+   两侧像照镜子；位置/后手始终靠向桌心，眼睛从中间向外扫一遍就能读完。 */
+.side-r .pl-main { flex-direction: row-reverse; }
+.side-r .pl-name { text-align: right; }
+/* 关键：镜像不只要把文字右对齐，还要把「位置 / 后手」两项的顺序翻过来。
+   左卡 = [头像][位置·后手 →桌心]，右卡 = [桌心← 后手·位置][头像]，
+   数字永远靠桌心，两侧读起来对称。row-reverse 下 flex-start 仍是「贴头像那一侧」。 */
+.side-r .pl-sub {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+/* 顺序翻转后，分隔点必须跟到位置标签靠桌心的那一面（左卡在右、右卡在左） */
+.side-r .pl-pos::after { content: none; }
+.side-r .pl-pos::before {
+  content: '·';
+  margin-right: 0;
+  color: rgba(228, 242, 234, 0.56);
+}
+.side-r .pl-foot { flex-direction: row-reverse; justify-content: flex-start; }
+
+/* 台面筹码：贴在卡片下沿，不挤占内文空间 */
+.pl-bet {
+  position: absolute;
+  right: 6rpx;
+  bottom: -12rpx;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 5rpx;
+  height: 28rpx;
+  padding: 0 11rpx;
+  border-radius: 15rpx;
+  background: rgba(4, 14, 10, 0.95);
+  border: 1rpx solid rgba(227, 194, 116, 0.44);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.5);
+}
+/* 下注筹码朝向桌心：左半边席位贴卡片右沿、右半边贴左沿（顶排两席同一规则），
+   九席统一「钱往桌心推」，看一眼就知道谁下了多少。
+   注意 .pl-left / .pl-right 由 WXML 的 pl-{{item.chipDirection}} 动态拼出，
+   不是死类，删了九席筹码会全部挤到同一侧（镜像回归会立刻报 Δ50px 以上）。 */
+.pl-right .pl-bet { right: 8rpx; left: auto; }
+.pl-left .pl-bet { left: 8rpx; right: auto; }
+.pl-bet-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe9ae, #b8912f);
+}
+.pl-bet-num {
+  font-size: 24rpx;
+  font-weight: 900;
+  color: #ffe08a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ 桌面中心 ============ */
+.table-center {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* 三件物（底池牌 / 牌面 / 合规文案）之间留出呼吸 */
+  gap: 10rpx;
+  padding: 0 4rpx;
+}
+/* 桌面中心高光：托住底池牌与公共牌，让中轴成为唯一的视觉焦点 */
+.table-center::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 280rpx;
+  height: 210rpx;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(227, 194, 116, 0.085), rgba(120, 255, 200, 0.02) 55%, rgba(120, 255, 200, 0));
+  pointer-events: none;
+}
+
+/* 底池牌：顶栏 POT + 三片装饰筹码合并成一枚「深色玻璃 + 金色细环」胶囊。
+   数字是画面里最大的字，与公共牌同处中轴；不重复写 BB 单位（全局同单位，且英文态 units 文案不统一）。 */
+.center-pot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 7rpx;
+  max-width: 100%;
+  padding: 4rpx 18rpx 5rpx;
+  box-sizing: border-box;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, rgba(11, 34, 24, 0.94), rgba(4, 17, 12, 0.96));
+  border: 1rpx solid rgba(227, 194, 116, 0.44);
+  box-shadow:
+    0 6rpx 18rpx rgba(0, 0, 0, 0.52),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.10);
+}
+/* 与 .center-pot 实测等高（23px），底池为 0 时中心三行的位置完全不动 */
+.center-pot-ghost {
+  height: 46rpx;
+  flex-shrink: 0;
+}
+.cp-label {
+  font-size: 19rpx;
+  font-weight: 900;
+  letter-spacing: 2rpx;
+  color: rgba(227, 194, 116, 0.76);
+}
+.cp-val {
+  font-size: 32rpx;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.5rpx;
+  color: #f8df9c;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.55);
+}
+
+/* 五张牌并排（不做负 margin 叠放：牌上的「A♠」是整串文字，叠一点就会连成一片）。
+   中列 169px 宽：5×29 + 4×1 = 149px，左右仍留约 10px 呼吸，牌面比上一版大 16%。 */
+.board-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rpx;
+}
+.board-card {
+  flex-shrink: 0;
+  width: 58rpx;
+  height: 92rpx;
+  border-radius: 9rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rpx;
+  background: linear-gradient(180deg, #fdfbf5, #e6e0d0);
+  color: #1a1a1e;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.5), inset 0 1rpx 0 rgba(255, 255, 255, 0.85);
+}
+/* 点数在上、花色在下：点数可以放到 34rpx 也不裁 */
+.bc-rank {
+  font-size: 34rpx;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.8rpx;
+}
+.bc-suit {
+  font-size: 27rpx;
+  font-weight: 900;
+  line-height: 1;
+}
+.board-slot {
+  /* 占位与真牌同尺寸：发牌时牌面区高度不变，整块桌面不跳 */
+  width: 58rpx;
+  height: 92rpx;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1rpx dashed rgba(227, 194, 116, 0.18);
+  box-shadow: inset 0 0 10rpx rgba(0, 0, 0, 0.18);
+}
+.board-card.card-red { color: #c0392b; }
+.board-card.card-black { color: #16161a; }
+.board-card.card-back { background: linear-gradient(135deg, #2a5f8a, #123449); }
+.compliance-text {
+  margin-top: 2rpx;
+  font-size: 22rpx;
+  letter-spacing: 0.2rpx;
+  color: rgba(233, 243, 237, 0.74);
+  text-align: center;
+  /* 这行字一旦换行会把牌面区顶高、整块桌面跟着跳，必须锁单行；
+     max-width 是硬约束：否则 nowrap 的 min-content 会把桌面顶宽、右列挤出屏幕 */
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============ 底部：自己 ============ */
+.bottom-area {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  padding: 0 16rpx 12rpx;
+  background: linear-gradient(180deg, rgba(6, 19, 16, 0), rgba(6, 19, 16, 0.90) 18%, #061310 100%);
+}
+/* 「本轮投入」标签：与 hero 卡片左内缘对齐、同色系，视觉上属于信息条而不是桌沿下的一枚孤立筹码 */
+.human-front {
+  position: relative;
+  height: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 0;
+}
+.hf-bet {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  height: 28rpx;
+  padding: 0 12rpx;
+  border-radius: 8rpx;
+  background: rgba(24, 48, 38, 0.92);
+  border: 1rpx solid rgba(227, 194, 116, 0.30);
+}
+.hf-bet-label {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: rgba(233, 243, 237, 0.86);
+  white-space: nowrap;
+}
+.hf-bet-num {
+  font-size: 26rpx;
+  font-weight: 900;
+  color: #ffe08a;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  height: 124rpx;
+  padding: 0 18rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(170deg, rgba(24, 48, 38, 0.97), rgba(9, 24, 18, 0.98));
+  border: 1rpx solid var(--line);
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.42);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.hero-active {
+  border-color: rgba(110, 224, 168, 0.70);
+  animation: heroPulse 1.9s ease-in-out infinite;
+}
+@keyframes heroPulse {
+  0%, 100% { box-shadow: 0 0 0 2rpx rgba(110, 224, 168, 0.30), 0 0 20rpx rgba(110, 224, 168, 0.18); }
+  50% { box-shadow: 0 0 0 3rpx rgba(110, 224, 168, 0.50), 0 0 32rpx rgba(110, 224, 168, 0.32); }
+}
+.hero-winner { border-color: rgba(240, 205, 120, 0.80); }
+.hero-folded { opacity: 0.68; }
+
+.hero-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.hero-av {
+  position: relative;
+  flex-shrink: 0;
+  width: 70rpx;
+  height: 70rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #f2e0a8, #c9a952);
+  box-shadow: 0 0 0 2rpx rgba(255, 255, 255, 0.14);
+}
+.hero-av-txt {
+  font-size: 26rpx;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.3rpx;
+  color: #0b1a14;
+}
+/* 自己的庄家标：与 9 席同款象牙白徽章（金片压在金色头像上会糊成一团） */
+.hero-d {
+  position: absolute;
+  left: -11rpx;
+  top: -11rpx;
+  z-index: 3;
+  width: 32rpx;
+  height: 32rpx;
+  box-sizing: border-box;
+  border-radius: 50%;
+  font-size: 23rpx;
+  font-weight: 900;
+  line-height: 28rpx;
+  text-align: center;
+  color: #3a2a10;
+  background: linear-gradient(180deg, #fdf9ec, #ded1ae);
+  border: 2rpx solid #0a1710;
+  box-shadow: 0 2rpx 7rpx rgba(0, 0, 0, 0.6);
+}
+.hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5rpx;
+  min-width: 0;
+}
+.hero-stack-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6rpx;
+}
+.hero-stack {
+  font-size: 38rpx;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.hero-pos {
+  margin-left: 5rpx;
+  font-size: 23rpx;
+  font-weight: 800;
+  color: #f0d08a;
+  padding: 0 8rpx;
+  border-radius: 5rpx;
+  background: rgba(227, 194, 116, 0.16);
+}
+.hero-info {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  overflow: hidden;
+}
+.hero-tag {
+  flex-shrink: 0;
+  font-size: 23rpx;
+  font-weight: 800;
+  line-height: 26rpx;
+  padding: 0 8rpx;
+  border-radius: 5rpx;
+  white-space: nowrap;
+}
+.hero-tag.hq-hot { color: #ffd699; background: rgba(230, 150, 50, 0.22); }
+.hero-tag.hq-cold { color: #9fb4ab; background: rgba(160, 180, 170, 0.14); }
+.hero-tag.hq-type { color: #8fe0b4; background: rgba(90, 200, 150, 0.16); }
+.hero-win {
+  flex-shrink: 0;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: var(--t2);
+  white-space: nowrap;
+}
+.hero-act {
+  flex-shrink: 0;
+  font-size: 23rpx;
+  font-weight: 800;
+  line-height: 24rpx;
+  padding: 0 8rpx;
+  border-radius: 5rpx;
+  color: #ffe08a;
+  background: rgba(227, 194, 116, 0.16);
+  white-space: nowrap;
+}
+.hero-rank {
+  flex-shrink: 0;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #8fe0b4;
+  white-space: nowrap;
+}
+.hero-invest {
+  font-size: 23rpx;
+  color: rgba(237, 243, 240, 0.58);
+}
+.hero-profit {
+  font-size: 23rpx;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-cards {
+  display: flex;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+.hero-card {
+  width: 72rpx;
+  height: 102rpx;
+  border-radius: 9rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+  font-weight: 900;
+  background: linear-gradient(180deg, #fdfbf5, #e6e0d0);
+  color: #16161a;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.45);
+}
+.hero-card.card-red { color: #c0392b; }
+.hero-card.card-black { color: #16161a; }
+.hero-card.card-back { background: linear-gradient(135deg, #2a5f8a, #123449); }
+
+/* ============ GTO 建议 ============ */
+.gto-slot {
+  height: 128rpx;
+  margin-top: 10rpx;
+}
+.gto-advice {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 8rpx 12rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(170deg, rgba(20, 36, 48, 0.96), rgba(9, 20, 26, 0.98));
+  border: 1rpx solid rgba(120, 180, 240, 0.20);
+}
+.gto-head {
+  flex-shrink: 0;
+  height: 30rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.gto-badge {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  font-weight: 900;
+  letter-spacing: 1rpx;
+  line-height: 24rpx;
+  padding: 0 8rpx;
+  border-radius: 5rpx;
+  color: #0b1a24;
+  background: linear-gradient(180deg, #b4e0ff, #6aabdb);
+}
+.gto-sub {
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(200, 225, 245, 0.76);
+  white-space: nowrap;
+}
+.gto-eq { color: #8fd8ff; font-weight: 800; line-height: 1; }
+.gto-hint {
+  margin-left: auto;
+  font-size: 22rpx;
+  line-height: 1;
+  color: rgba(200, 225, 245, 0.40);
+  white-space: nowrap;
+}
+.gto-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 8rpx;
+}
+/* 旧版三行堆叠：128rpx 的槽里塞不下三行，带 overflow:hidden 的
+   .gto-chip-name 被 flex 压成 0 高，真机上动作名整行消失（只剩百分比 + EV）。
+   现在改成两行固定高度且 flex-shrink:0，动作名永远不会被挤掉。 */
+.gto-chip {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4rpx;
+  padding: 5rpx 10rpx;
+  border-radius: 10rpx;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1rpx solid rgba(255, 255, 255, 0.07);
+}
+.gto-chip-top {
+  background: linear-gradient(170deg, rgba(227, 194, 116, 0.18), rgba(227, 194, 116, 0.06));
+  border-color: rgba(227, 194, 116, 0.42);
+}
+/* 主选块略宽一点：三个动作同时出现时，「下注 ⅓ 底池」这类长动作名
+   还要和「主选」标签挤同一行，等宽会被省略号吃掉 */
+.gto-chip-top { flex: 1.18; }
+.gto-line1,
+.gto-line2 {
+  flex-shrink: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5rpx;
+}
+.gto-line1 { height: 30rpx; }
+.gto-line2 { height: 26rpx; }
+/* 动作色点：和底部「弃牌/过牌/跟注/加注/全下」按钮同色系，
+   一眼就能把 GTO 建议对到该按哪颗键 */
+.gto-dot {
+  flex-shrink: 0;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #b9c9c0;
+}
+.gto-chip-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  font-weight: 900;
+  line-height: 30rpx;
+  color: #eef7ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gto-chip-tag {
+  flex-shrink: 0;
+  font-size: 18rpx;
+  font-weight: 900;
+  line-height: 22rpx;
+  padding: 0 5rpx;
+  border-radius: 5rpx;
+  letter-spacing: 0.5rpx;
+  color: #0b1a24;
+  background: linear-gradient(180deg, #f0d492, #dcb45e);
+}
+.gto-chip-freq {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  font-weight: 900;
+  line-height: 26rpx;
+  color: #9fe0ff;
+  font-variant-numeric: tabular-nums;
+}
+.gto-chip-top .gto-chip-freq { color: #f4d99c; }
+.gto-bar {
+  flex: 1;
+  min-width: 0;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+}
+.gto-bar-fill {
+  height: 100%;
+  border-radius: 3rpx;
+  background: #8fb8d8;
+}
+.gto-chip-ev {
+  flex-shrink: 0;
+  font-size: 19rpx;
+  line-height: 26rpx;
+  color: rgba(200, 225, 245, 0.52);
+  font-variant-numeric: tabular-nums;
+}
+.gto-tone-fold  { background: #e08a7a; }
+.gto-tone-check { background: #7fd8b0; }
+.gto-tone-call  { background: #8fc4ee; }
+.gto-tone-raise { background: #e3c274; }
+.gto-tone-allin { background: #e69456; }
+.gto-bar-fold  { background: #e08a7a; }
+.gto-bar-check { background: #7fd8b0; }
+.gto-bar-call  { background: #8fc4ee; }
+.gto-bar-raise { background: #e3c274; }
+.gto-bar-allin { background: #e69456; }
+
+/* ============ 行动区 ============ */
+.action-slot {
+  position: relative;
+  height: 90rpx;
+  margin-top: 12rpx;
+}
+.action-bar {
+  display: flex;
+  gap: 8rpx;
+  height: 88rpx;
+}
+.act-btn {
+  flex: 1;
+  min-width: 0;
+  height: 92rpx;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rpx;
+  border-radius: 14rpx;
+  font-size: 28rpx;
+  font-weight: 900;
+  line-height: 1.1;
+  border: none;
+  box-sizing: border-box;
+}
+.act-btn::after { border: none; }
+.act-btn-hover { opacity: 0.72; transform: scale(0.97); }
+/* 按钮主标签 + 金额副标签（跟注 3 / 加注 9），专业牌桌的标准表达 */
+.ab-t {
+  font-size: 27rpx;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.ab-v {
+  font-size: 23rpx;
+  font-weight: 800;
+  line-height: 1.1;
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-fold {
+  background: linear-gradient(180deg, #4a2020, #2a1313);
+  color: #f0a0a0;
+  border: 1rpx solid rgba(240, 120, 120, 0.26);
+}
+.btn-check {
+  background: linear-gradient(180deg, #26332e, #151e1a);
+  color: #b8c8c0;
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
+}
+.btn-call {
+  background: linear-gradient(180deg, #1d3b52, #112432);
+  color: #9fd4f5;
+  border: 1rpx solid rgba(120, 190, 240, 0.30);
+}
+.btn-bet {
+  background: linear-gradient(180deg, #c9a851, #97742a);
+  color: #241705;
+}
+.btn-raise {
+  background: linear-gradient(180deg, #e8c97c, #b3903f);
+  color: #241705;
+}
+.btn-allin {
+  background: linear-gradient(180deg, #d8703c, #8e3417);
+  color: #fff0e0;
+}
+
+/* ============ 下注选择器（浮在底部之上，不压缩桌面） ============ */
+.bet-picker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  /* 固定占据 GTO 区 + 按钮区的总高度（150rpx + 12rpx + 100rpx），
+     面板顶部正好贴住信息条下沿，不会压住手牌与胜率 */
+  height: 262rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 12rpx 14rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(180deg, rgba(18, 34, 28, 0.99), rgba(7, 19, 15, 1));
+  border: 1rpx solid rgba(227, 194, 116, 0.32);
+  box-shadow: 0 -8rpx 34rpx rgba(0, 0, 0, 0.62);
+}
+/* 标题行：当前尺度名称（下注 / 3Bet / 4Bet）+ 局面信息 */
+.bet-head {
+  flex-shrink: 0;
+  height: 30rpx;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+.bet-level {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  font-weight: 900;
+  letter-spacing: 0.5rpx;
+  color: #f2d79a;
+}
+.bet-ctx {
+  flex: 1;
+  min-width: 0;
+  font-size: 22rpx;
+  color: rgba(237, 243, 240, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bet-close {
+  flex-shrink: 0;
+  width: 30rpx;
+  height: 30rpx;
+  border-radius: 50%;
+  font-size: 22rpx;
+  line-height: 28rpx;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
+}
+
+.bet-presets {
+  flex-shrink: 0;
+  display: flex;
+  gap: 6rpx;
+  height: 60rpx;
+}
+.bet-preset {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rpx;
+  border-radius: 10rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1rpx solid rgba(227, 194, 116, 0.18);
+}
+.bet-preset-on {
+  background: rgba(227, 194, 116, 0.18);
+  border-color: rgba(227, 194, 116, 0.62);
+  box-shadow: inset 0 0 0 1rpx rgba(227, 194, 116, 0.22);
+}
+.bp-label {
+  font-size: 24rpx;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #f2d79a;
+}
+.bp-amt {
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1.05;
+  color: rgba(237, 243, 240, 0.52);
+  font-variant-numeric: tabular-nums;
+}
+.bet-preset-on .bp-amt { color: rgba(255, 236, 190, 0.85); }
+
+/* 原生 slider 自带高度不可控，用固定高度的窗口把它居中裁好 */
+.bet-slider {
+  position: relative;
+  flex-shrink: 0;
+  height: 56rpx;
+  overflow: hidden;
+}
+.bet-range {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+.bet-confirm-row {
+  flex-shrink: 0;
+  height: 66rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.bet-amount-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6rpx;
+}
+.bet-amount {
+  font-size: 36rpx;
+  font-weight: 900;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.bet-amount-unit {
+  font-size: 22rpx;
+  color: var(--t3);
+}
+.bet-ratio {
+  font-size: 22rpx;
+  color: rgba(227, 194, 116, 0.58);
+}
+.btn-confirm {
+  flex: 0 0 190rpx;
+  height: 66rpx;
+  line-height: 1.1;
+  font-size: 25rpx;
+  color: #241705;
+  background: linear-gradient(180deg, #f2d68e, #b8923c);
+  border: 1rpx solid rgba(255, 236, 180, 0.5);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.4);
+}
+
+/* ============ 共用：扑克牌 / 盈亏 / 动画 ============ */
+.mini-card {
+  width: 44rpx;
+  height: 62rpx;
+  border-radius: 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 900;
+  background: linear-gradient(180deg, #fdfbf5, #e6e0d0);
+  color: #16161a;
+}
+.mini-card.card-red { color: #c0392b; }
+.mini-card.card-black { color: #16161a; }
+.mini-card.card-back { background: linear-gradient(135deg, #2a5f8a, #123449); }
+
+.profit-pos { color: #4ade80; }
+.profit-neg { color: #f87171; }
+
+@keyframes dealAnim {
+  from { opacity: 0; transform: translateY(-16rpx) scale(0.86); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.deal-anim { animation: dealAnim 0.28s ease-out; }
+/* ============ 抽屉 / 详情浮层（沿用） ============ */
+
+.side-mask {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 200;
+  backdrop-filter: blur(2rpx);
+}
+.side-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 500rpx;
+  background: linear-gradient(180deg, rgba(16,40,26,0.98) 0%, rgba(10,24,16,0.98) 100%);
+  z-index: 201;
+  transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+  display: flex;
+  flex-direction: column;
+}
+.side-drawer-left {
+  left: 0;
+  border-right: 2rpx solid rgba(217,184,92,0.4);
+  transform: translateX(-100%);
+  box-shadow: 2rpx 0 20rpx rgba(0,0,0,0.6);
+}
+.side-drawer-right {
+  right: 0;
+  border-left: 2rpx solid rgba(217,184,92,0.4);
+  transform: translateX(100%);
+  box-shadow: -2rpx 0 20rpx rgba(0,0,0,0.6);
+}
+.side-drawer-open { transform: translateX(0) !important; }
+.side-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 28rpx;
+  background: linear-gradient(180deg, rgba(217,184,92,0.15) 0%, rgba(217,184,92,0.03) 100%);
+  border-bottom: 2rpx solid rgba(217,184,92,0.3);
+  flex-shrink: 0;
+}
+/* 右侧抽屉顶部标签：行动记录 / 对手风格 */
+.side-tabs {
+  display: flex;
+  gap: 6rpx;
+  background: rgba(0,0,0,0.28);
+  border-radius: 12rpx;
+  padding: 4rpx;
+}
+.side-tab-item {
+  padding: 8rpx 26rpx;
+  border-radius: 9rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+  color: rgba(241,208,126,0.62);
+}
+.side-tab-item-on {
+  background: linear-gradient(180deg, rgba(217,184,92,0.92), rgba(184,146,60,0.92));
+  color: #1a1410;
+  box-shadow: 0 2rpx 10rpx rgba(217,184,92,0.3);
+}
+
+.side-title {
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #f1d07e;
+  letter-spacing: 1rpx;
+  text-shadow: 0 0 8rpx rgba(217,184,92,0.3);
+}
+.side-close {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: rgba(217,184,92,0.18);
+  color: #f1d07e;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba(217,184,92,0.35);
+}
+.side-body { flex: 1; min-height: 0; height: 0; padding: 12rpx 20rpx 20rpx; box-sizing: border-box; }
+.side-empty { text-align: center; padding: 30rpx; }
+
+/* 行动记录条目 */
+.log-entry {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 10rpx 0;
+  border-bottom: 1rpx solid rgba(255,255,255,0.07);
+}
+.log-human {
+  background: rgba(217,184,92,0.08);
+  border-radius: 6rpx;
+  padding-left: 6rpx;
+  padding-right: 6rpx;
+}
+.log-phase {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: rgba(255,255,255,0.06);
+  padding: 2rpx 6rpx;
+  border-radius: 4rpx;
+  min-width: 48rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+.log-text { font-size: 24rpx; color: var(--text-primary); flex: 1; line-height: 1.4; }
+
+/* ============ 对手风格列表 ============ */
+.opp-hint {
+  display: block;
+  font-size: 21rpx;
+  line-height: 1.4;
+  color: rgba(255,255,255,0.60);
+  padding: 8rpx 6rpx 14rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opp-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  padding: 16rpx 12rpx;
+  border-radius: 12rpx;
+  background: rgba(255,255,255,0.04);
+  border: 1rpx solid rgba(255,255,255,0.07);
+  margin-bottom: 10rpx;
+}
+.opp-item-acting {
+  background: rgba(217,184,92,0.14);
+  border-color: rgba(217,184,92,0.55);
+  box-shadow: 0 0 16rpx rgba(217,184,92,0.18);
+}
+.opp-item-folded { opacity: 0.5; }
+
+.opp-avatar {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21rpx;
+  font-weight: 900;
+  color: #0f1a13;
+  background: #d9b85c;
+  flex-shrink: 0;
+}
+.opp-avatar.style-tag { background: #d9b85c; }
+.opp-avatar.style-lag { background: #f97316; color: #1a0d02; }
+.opp-avatar.style-tp { background: #38bdf8; color: #04202e; }
+.opp-avatar.style-lp { background: #a78bfa; color: #150a2e; }
+.opp-avatar.style-maniac { background: #ef4444; color: #2a0505; }
+.opp-avatar.style-nit { background: #94a3b8; color: #0b1220; }
+
+.opp-main { flex: 1; min-width: 0; }
+.opp-line1 {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: 4rpx;
+}
+.opp-name {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #fff;
+  max-width: 180rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.opp-style {
+  font-size: 21rpx;
+  font-weight: 900;
+  padding: 1rpx 10rpx;
+  border-radius: 6rpx;
+  color: #0f1a13;
+  background: #d9b85c;
+  flex-shrink: 0;
+}
+.opp-style.style-tag { background: #d9b85c; }
+.opp-style.style-lag { background: #f97316; color: #1a0d02; }
+.opp-style.style-tp { background: #38bdf8; color: #04202e; }
+.opp-style.style-lp { background: #a78bfa; color: #150a2e; }
+.opp-style.style-maniac { background: #ef4444; color: #2a0505; }
+.opp-style.style-nit { background: #94a3b8; color: #0b1220; }
+.opp-stack {
+  margin-left: auto;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #ffd97a;
+  flex-shrink: 0;
+}
+.opp-desc {
+  display: block;
+  font-size: 21rpx;
+  line-height: 1.4;
+  color: rgba(255,255,255,0.60);
+  margin-bottom: 6rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opp-stats { display: flex; gap: 12rpx; }
+.opp-pos-stat { font-size: 20rpx; font-weight: 800; color: rgba(227,194,116,0.62); letter-spacing: 0.5rpx; }
+.opp-stat {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: rgba(147,197,253,0.85);
+  background: rgba(147,197,253,0.1);
+  padding: 1rpx 8rpx;
+  border-radius: 5rpx;
+}
+
+/* 手牌输赢记录条目（左侧列表） */
+.result-entry {
+  padding: 14rpx 8rpx;
+  border-bottom: 1rpx solid rgba(255,255,255,0.06);
+  border-radius: 8rpx;
+}
+.result-row1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6rpx;
+}
+.result-hand {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+.result-profit {
+  font-size: 22rpx;
+  font-weight: 800;
+}
+.profit-pos { color: var(--success); }
+.profit-neg { color: var(--danger); }
+.result-row2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+.result-winner {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--success);
+  background: rgba(16,185,129,0.08);
+  padding: 4rpx 10rpx;
+  border-radius: 6rpx;
+}
+.result-winner-me {
+  color: var(--accent-primary);
+  background: rgba(217,184,92,0.14);
+}
+.result-tap-hint {
+  font-size: 21rpx;
+  color: var(--text-muted);
+  margin-top: 6rpx;
+  text-align: right;
+}
+
+/* 列表内嵌手牌+公共牌（改为纵向堆叠，窄抽屉内完整显示） */
+.result-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  margin: 8rpx 0 4rpx;
+}
+.result-cards-block {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.result-cards-label {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 100rpx;
+  flex-shrink: 0;
+}
+.result-cards {
+  display: flex;
+  gap: 3rpx;
+}
+.result-hand-card {
+  width: 32rpx;
+  height: 46rpx;
+  font-size: 21rpx;
+}
+
+/* ============ 手牌详情浮层 ============ */
+.detail-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx;
+}
+.detail-card {
+  width: 100%;
+  max-height: 90vh;
+  background: rgba(12,20,16,0.99);
+  border: 1rpx solid rgba(217,184,92,0.25);
+  border-radius: 16rpx;
+  padding: 20rpx;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid rgba(255,255,255,0.08);
+}
+.detail-title { font-size: 32rpx; font-weight: 800; color: var(--accent-primary); }
+.detail-close {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  color: var(--text-tertiary);
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.detail-meta {
+  display: flex;
+  gap: 20rpx;
+  padding: 16rpx 0;
+}
+.detail-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.detail-meta-item { font-size: 22rpx; font-weight: 700; color: var(--text-secondary); }
+.detail-section {
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid rgba(255,255,255,0.05);
+}
+.detail-section-title {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: var(--accent-primary);
+  margin-bottom: 10rpx;
+  letter-spacing: 1rpx;
+}
+.detail-cards, .detail-board, .detail-reveal-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6rpx;
+  align-items: center;
+}
+.detail-card-item { width: 40rpx; height: 56rpx; font-size: 22rpx; }
+.detail-actions { display: flex; flex-direction: column; }
+.detail-act {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 6rpx 0;
+}
+.detail-reveal {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx 0;
+  border-bottom: 1rpx solid rgba(255,255,255,0.04);
+}
+.detail-reveal-winner {
+  background: rgba(16,185,129,0.08);
+  border-radius: 8rpx;
+  padding: 8rpx 10rpx;
+}
+.detail-reveal-name {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 100rpx;
+}
+.detail-reveal-rank {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--success);
+  margin-left: auto;
+}
+
+.detail-board-card {
+  width: 50rpx;
+  height: 70rpx;
+  font-size: 28rpx;
+  box-shadow: 0 2rpx 6rpx rgba(0,0,0,0.5);
+}
+
+/* 详情顶部：盈利总结 */
+.detail-summary {
+  background: rgba(255,255,255,0.04);
+  border: 1rpx solid rgba(255,255,255,0.08);
+  border-radius: 12rpx;
+  padding: 14rpx 16rpx;
+  margin-bottom: 16rpx;
+}
+.ds-main {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 6rpx;
+}
+.ds-label {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.ds-profit {
+  font-size: 36rpx;
+  font-weight: 900;
+  letter-spacing: 0.5rpx;
+}
+.ds-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx 16rpx;
+}
+.ds-item {
+  font-size: 21rpx;
+  color: var(--text-secondary);
+}
+
+/* ============ 9 玩家逐行动作表 ============ */
+.pm-table {
+  width: 100%;
+  border-radius: 10rpx;
+  overflow: hidden;
+  background: rgba(255,255,255,0.02);
+  border: 1rpx solid rgba(255,255,255,0.06);
+}
+.pm-row {
+  display: flex;
+  align-items: center;
+  min-height: 82rpx;
+  border-bottom: 1rpx solid rgba(255,255,255,0.06);
+}
+.pm-row:last-child { border-bottom: none; }
+.pm-row-human {
+  background: rgba(217,184,92,0.10) !important;
+}
+.pm-row-winner {
+  background: rgba(16,185,129,0.10) !important;
+  box-shadow: inset 3rpx 0 0 rgba(16,185,129,0.6);
+}
+.pm-row-folded { opacity: 0.82; }
+
+.pm-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 6rpx;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+/* 各列宽度（适配屏幕，不滑动） */
+.pm-c-player { width: 92rpx; flex-shrink: 0; flex-direction: column; gap: 1rpx; }
+.pm-c-cards  { width: 86rpx; flex-shrink: 0; }
+.pm-c-act    { flex: 1; min-width: 0; }
+.pm-c-res    { width: 92rpx; flex-shrink: 0; }
+
+/* 表头 */
+.pm-head {
+  background: rgba(217,184,92,0.10);
+  min-height: 48rpx;
+}
+.pm-h {
+  font-size: 21rpx;
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+
+/* 玩家列 */
+.pm-pos {
+  font-size: 21rpx;
+  font-weight: 900;
+  color: var(--accent-primary);
+}
+.pm-name {
+  font-size: 21rpx;
+  color: var(--text-secondary);
+  max-width: 88rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 手牌列 */
+.pm-hand-cards {
+  display: flex;
+  gap: 2rpx;
+}
+.pm-card {
+  width: 40rpx;
+  height: 54rpx;
+  font-size: 21rpx;
+  box-shadow: 0 2rpx 4rpx rgba(0,0,0,0.4);
+}
+
+/* 动作单元格 */
+.pm-act {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+  white-space: normal;
+  line-height: 1.2;
+  display: block;
+  word-break: break-all;
+}
+.pm-act-empty { color: var(--text-muted); font-weight: 500; }
+
+/* 结果列 */
+.pm-res {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3rpx 4rpx;
+}
+.pm-tag {
+  font-size: 21rpx;
+  padding: 1rpx 5rpx;
+  border-radius: 3rpx;
+  background: rgba(0,0,0,0.5);
+  font-weight: 700;
+}
+.pm-f { color: var(--text-muted); }
+.pm-a { color: var(--danger); }
+.pm-rank {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--success);
+}
+.pm-won {
+  font-size: 21rpx;
+  font-weight: 800;
+  color: var(--success);
+}
+
+/* ============ 对局结束 ============ */
+.result-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.78);
+  backdrop-filter: blur(8rpx);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.result-card {
+  background: var(--gradient-card);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  width: 80%;
+  max-width: 500rpx;
+  border: 1rpx solid var(--border-strong);
+  text-align: center;
+}
+.result-title { font-size: 40rpx; font-weight: 800; display: block; margin-bottom: 20rpx; }
+
+/* 重置：88rpx（44px）透明热区 + 52rpx（26px）玻璃胶囊。
+   44px 金球太抢眼、30px 空心圆又像个没填内容的占位洞，两次都不好看。
+   现在沿用顶栏 .tb-btn 的语言：深绿玻璃底 + 细金边 + 暖金短文案，
+   靠「细线 + 小字」存在，既是明确的按钮，也不会成为牌桌上第三亮的物体。 */
+.reset-fab {
+  position: fixed;
+  right: 6rpx;
+  top: 140rpx;
+  /* 热区只比胶囊宽一点点：再宽就会盖住右上席座位卡的边缘（会吃掉点击），
+     55px 宽仍满足微信 44px 最小点按区 */
+  width: 110rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 60;
+}
+.rf-pill {
+  height: 52rpx;
+  max-width: 110rpx;
+  padding: 0 8rpx;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(150deg, rgba(34, 54, 43, 0.95), rgba(8, 22, 17, 0.95));
+  border: 1rpx solid rgba(227, 194, 116, 0.42);
+  box-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.30),
+              inset 0 1rpx 0 rgba(255, 255, 255, 0.09),
+              0 0 12rpx rgba(227, 194, 116, 0.10);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.reset-fab-hover .rf-pill {
+  transform: scale(0.94);
+  opacity: 0.78;
+}
+/* 图标：96×96 位图（4× 超采样），两段等长弧 + 180° 对称双箭头。
+   纯 CSS 的「整环 rotate(-45deg) + ::after 三角」会跟着一起转导致 C 和三角都偏，
+   位图一次画准、跨机型一致；v2 把描边 7→11px、箭头加大并提亮，
+   缩到 14px 显示时仍是清晰的一圈箭头，不会糊成半个 C。 */
+.rf-icon {
+  flex-shrink: 0;
+  width: 24rpx;
+  height: 24rpx;
+  display: block;
+}
+.rf-text {
+  font-size: 21rpx;
+  font-weight: 900;
+  line-height: 1;
+  color: #f2d79a;
+  white-space: nowrap;
+}

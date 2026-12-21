@@ -1,0 +1,5 @@
+<!-- components/ad-banner/ad-banner.wxml -->
+<!-- Banner广告占位容器：原生广告为fixed定位，此容器仅用于预留页面底部空间 -->
+<view class="ad-banner" wx:if="{{showAd}}">
+  <view class="ad-spacer" style="height: {{adHeight}}px;"></view>
+</view>

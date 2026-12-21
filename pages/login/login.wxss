@@ -1,0 +1,531 @@
+/* login.wxss */
+/* 登录 / 资料编辑页 */
+
+.lg-page {
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 0 40rpx;
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 氛围光 */
+.lg-aurora {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+.lg-aurora-a {
+  top: -220rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 760rpx;
+  height: 760rpx;
+  background: radial-gradient(circle, rgba(217, 184, 92, 0.16) 0%, rgba(217, 184, 92, 0) 68%);
+}
+.lg-aurora-b {
+  bottom: -260rpx;
+  right: -220rpx;
+  width: 600rpx;
+  height: 600rpx;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0) 70%);
+}
+
+/* ============ 品牌 ============ */
+.lg-brand {
+  position: relative;
+  z-index: 1;
+  padding: 56rpx 0 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lg-logo {
+  position: relative;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(135deg, #e3c76e 0%, #d9b85c 45%, #c98f43 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 14rpx 40rpx rgba(217, 184, 92, 0.34);
+}
+
+.lg-logo-halo {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  bottom: -10rpx;
+  left: -10rpx;
+  border-radius: 40rpx;
+  border: 1rpx solid rgba(217, 184, 92, 0.28);
+}
+
+.lg-logo-suit {
+  font-size: 60rpx;
+  line-height: 1;
+  font-weight: 700;
+  color: #14251c;
+}
+
+.lg-brand-title {
+  margin-top: 24rpx;
+  font-size: 40rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: var(--text-primary);
+}
+
+.lg-brand-sub {
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* ============ 资料卡 ============ */
+.lg-card {
+  position: relative;
+  z-index: 1;
+  padding: 36rpx 32rpx 24rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(160deg, rgba(29, 51, 40, 0.92) 0%, rgba(16, 31, 25, 0.96) 100%);
+  border: 1rpx solid rgba(217, 184, 92, 0.16);
+  box-shadow: 0 18rpx 44rpx rgba(0, 0, 0, 0.38), inset 0 1rpx 0 rgba(255, 255, 255, 0.05);
+}
+
+.lg-avatar-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.lg-avatar-ring {
+  width: 136rpx;
+  height: 136rpx;
+  border-radius: 50%;
+  padding: 4rpx;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, rgba(217, 184, 92, 0.85), rgba(201, 164, 92, 0.25));
+  box-shadow: 0 10rpx 28rpx rgba(0, 0, 0, 0.45);
+}
+
+.lg-avatar-ring.is-custom {
+  background: linear-gradient(135deg, #10b981, rgba(16, 185, 129, 0.3));
+}
+
+.lg-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  background: #0e1d16;
+}
+
+/* 预置头像 */
+.lg-presets {
+  display: flex;
+  justify-content: center;
+  margin-top: 24rpx;
+}
+
+.lg-preset {
+  position: relative;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  margin: 0 10rpx;
+  padding: 3rpx;
+  box-sizing: border-box;
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  opacity: 0.62;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.lg-preset-hover {
+  transform: scale(0.94);
+}
+
+.lg-preset.is-active {
+  opacity: 1;
+  border-color: rgba(217, 184, 92, 0.9);
+  box-shadow: 0 0 0 2rpx rgba(217, 184, 92, 0.18);
+}
+
+.lg-preset-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+}
+
+.lg-preset-tick {
+  position: absolute;
+  right: -4rpx;
+  bottom: -2rpx;
+  width: 26rpx;
+  height: 26rpx;
+  line-height: 26rpx;
+  text-align: center;
+  font-size: 16rpx;
+  border-radius: 50%;
+  color: #14251c;
+  background: #d9b85c;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.35);
+}
+
+/* 微信头像按钮（幽灵样式） */
+.lg-wechat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: -webkit-fit-content;
+  width: fit-content;
+  height: 60rpx;
+  line-height: 60rpx;
+  margin: 26rpx auto 0;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(217, 184, 92, 0.42);
+  background: rgba(217, 184, 92, 0.1);
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #e3c76e;
+}
+
+.lg-wechat-btn::after {
+  border: none;
+}
+
+.lg-wechat-dot {
+  margin-right: 8rpx;
+  font-size: 24rpx;
+  line-height: 1;
+}
+
+.lg-divider {
+  height: 1rpx;
+  /* 微信头像按钮隐藏时这里是唯一的分隔，留足呼吸间距 */
+  margin: 32rpx 4rpx 12rpx;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* 昵称输入 */
+.lg-field {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 4rpx 20rpx;
+}
+
+.lg-field-label {
+  width: 76rpx;
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+}
+
+.lg-input {
+  flex: 1;
+  min-width: 0;
+  /* 给 30rpx 字号和 emoji 昵称留足行高：44rpx 时 emoji/下伸部会贴边被裁 */
+  height: 56rpx;
+  padding: 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.lg-placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.lg-counter {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 20rpx;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lg-random {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 21rpx;
+  color: var(--text-tertiary);
+}
+
+.lg-random-hover {
+  background: rgba(217, 184, 92, 0.14);
+  color: #e3c76e;
+}
+
+.lg-random-icon {
+  margin-right: 6rpx;
+  font-size: 20rpx;
+  color: #d9b85c;
+}
+
+/* ============ 权益 ============ */
+.lg-benefits {
+  position: relative;
+  z-index: 1;
+  margin-top: 28rpx;
+  padding: 4rpx 6rpx;
+}
+
+.lg-benefit {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0;
+}
+
+.lg-benefit-icon {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 16rpx;
+  margin-right: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #e3c76e;
+  background: rgba(217, 184, 92, 0.1);
+  border: 1rpx solid rgba(217, 184, 92, 0.18);
+  flex-shrink: 0;
+}
+
+.lg-benefit-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.lg-benefit-title {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.lg-benefit-sub {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* ============ 协议 ============ */
+.lg-agree {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  margin-top: 26rpx;
+  padding: 0 6rpx;
+}
+
+.lg-checkbox {
+  width: 34rpx;
+  height: 34rpx;
+  margin: 2rpx 14rpx 0 0;
+  border-radius: 10rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.lg-checkbox.is-on {
+  border-color: #d9b85c;
+  background: #d9b85c;
+}
+
+.lg-checkbox-tick {
+  font-size: 20rpx;
+  line-height: 1;
+  color: #14251c;
+  font-weight: 700;
+}
+
+.lg-agree-text {
+  flex: 1;
+  font-size: 21rpx;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.lg-link {
+  color: #d9b85c;
+}
+
+/* ============ 主按钮 ============ */
+.lg-submit {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
+  height: 100rpx;
+  line-height: 100rpx;
+  margin-top: 30rpx;
+  border-radius: 26rpx;
+  border: none;
+  font-size: 31rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  color: #14251c;
+  background: linear-gradient(135deg, #e3c76e 0%, #d9b85c 55%, #cfa652 100%);
+  box-shadow: 0 14rpx 34rpx rgba(217, 184, 92, 0.28);
+  transition: opacity 0.2s ease;
+}
+
+.lg-submit::after {
+  border: none;
+}
+
+/* 昵称未填写：改为描边态，避免整块暗淡发灰 */
+.lg-submit.is-dim {
+  background: rgba(217, 184, 92, 0.1);
+  border: 1rpx solid rgba(217, 184, 92, 0.42);
+  color: #d9b85c;
+  box-shadow: none;
+}
+
+.lg-submit.is-loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.lg-submit-hover {
+  opacity: 0.88;
+}
+
+.lg-submit.is-shake {
+  animation: lgShake 0.4s ease;
+}
+
+@keyframes lgShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10rpx); }
+  45% { transform: translateX(8rpx); }
+  70% { transform: translateX(-5rpx); }
+}
+
+/* 游客入口 */
+.lg-guest {
+  position: relative;
+  z-index: 1;
+  margin-top: 22rpx;
+  padding: 16rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--text-tertiary);
+}
+
+.lg-guest-hover {
+  color: var(--text-tertiary);
+}
+
+.lg-safe {
+  height: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+/* ============ 协议弹层 ============ */
+.lg-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.62);
+  z-index: 900;
+  animation: lgFade 0.2s ease;
+}
+
+@keyframes lgFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lg-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 901;
+  padding: 32rpx 36rpx calc(32rpx + env(safe-area-inset-bottom));
+  border-radius: 32rpx 32rpx 0 0;
+  background: #14251c;
+  border-top: 1rpx solid rgba(217, 184, 92, 0.2);
+  max-height: 76vh;
+  display: flex;
+  flex-direction: column;
+  animation: lgSheetUp 0.26s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes lgSheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.lg-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20rpx;
+}
+
+.lg-sheet-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.lg-sheet-close {
+  width: 52rpx;
+  height: 52rpx;
+  line-height: 52rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--text-tertiary);
+}
+
+.lg-sheet-body {
+  flex: 1;
+  max-height: 52vh;
+}
+
+.lg-sheet-text {
+  font-size: 24rpx;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+.lg-sheet-btn {
+  margin-top: 26rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  border-radius: 22rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #14251c;
+  background: linear-gradient(135deg, #e3c76e, #cfa652);
+}

@@ -1,0 +1,292 @@
+<view class="container settings-container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view>
+      <view class="page-title">{{texts.profile}}</view>
+      <view class="page-subtitle">{{texts.profile_subtitle}}</view>
+    </view>
+  </view>
+
+  <!-- 登录状态卡片 -->
+  <view class="login-card mb-24" bindtap="onLoginTap" hover-class="login-card-hover">
+    <image wx:if="{{isLoggedIn && userInfo.avatarUrl}}" class="login-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+    <view wx:else class="login-avatar login-avatar-default">
+      <text class="login-avatar-suit">♠</text>
+    </view>
+    <view class="login-info flex-1">
+      <text class="login-name text-md font-bold">{{isLoggedIn ? userInfo.nickName : texts.login_go}}</text>
+      <text class="login-sub text-xs mt-8">{{isLoggedIn ? texts.login_welcome : texts.login_guest_hint}}</text>
+    </view>
+    <!-- 用 view 而非 button：原生 button 默认撑满宽度，改成胶囊宽度不可控 -->
+    <view
+      wx:if="{{isLoggedIn}}"
+      class="btn-logout"
+      hover-class="btn-logout-hover"
+      hover-stay-time="80"
+      aria-role="button"
+      catchtap="onLogout"
+    >{{texts.login_out}}</view>
+    <text class="li-arrow text-muted" wx:else>›</text>
+  </view>
+
+  <!-- 积分中心 -->
+  <view class="points-card mb-24">
+    <view class="points-top">
+      <view class="points-balance-block">
+        <text class="points-label">{{texts.points_balance}}</text>
+        <view class="points-value-row">
+          <text class="points-value">{{pointsBalance}}</text>
+          <text class="points-unit">{{texts.points}}</text>
+        </view>
+      </view>
+      <view class="points-earned-chip">
+        <text class="pec-label">{{texts.today_earned}}</text>
+        <text class="pec-value">+{{todayEarned}}</text>
+      </view>
+    </view>
+
+    <!-- 获取积分：签到 / 看广告 -->
+    <view class="points-actions">
+      <view class="pa-item pa-item-daily {{dailyClaimed ? 'pa-item-done' : ''}}" bindtap="onClaimDaily" hover-class="pa-item-hover">
+        <text class="pa-item-icon">🎁</text>
+        <view class="pa-item-main">
+          <text class="pa-item-title">{{dailyClaimed ? texts.daily_claimed : texts.daily_claim}}</text>
+          <text class="pa-item-sub">{{isLoggedIn ? texts.daily_bonus_desc : texts.points_login_to_earn}}</text>
+        </view>
+        <text class="pa-item-reward {{dailyClaimed ? 'pa-item-reward-muted' : ''}}">{{dailyClaimed ? '✓' : '+' + dailyBonusAmount}}</text>
+      </view>
+
+      <view class="pa-item pa-item-ad {{adCapReached ? 'pa-item-done' : ''}}" bindtap="onWatchAdForPoints" hover-class="pa-item-hover">
+        <text class="pa-item-icon">📺</text>
+        <view class="pa-item-main">
+          <text class="pa-item-title">{{adCapReached ? texts.ad_reward_cap_title : texts.ad_reward_title}}</text>
+          <text class="pa-item-sub">{{isLoggedIn ? adRemainDesc : texts.points_login_to_earn}}</text>
+        </view>
+        <text class="pa-item-reward {{adCapReached ? 'pa-item-reward-muted' : ''}}">{{adCapReached ? texts.ad_no_points : '+' + adRewardPoints}}</text>
+      </view>
+    </view>
+
+    <!-- 积分明细（可折叠，默认收起） -->
+    <view class="points-history-section" wx:if="{{pointsHistory.length > 0}}">
+      <view class="phs-title" bindtap="onTogglePointsHistory" hover-class="phs-title-hover">
+        <text class="text-sm text-secondary font-bold">{{texts.points_history}}</text>
+        <view class="phs-title-right">
+          <text class="phs-count text-xs text-muted">{{pointsHistory.length}}</text>
+          <text class="phs-arrow {{pointsHistoryOpen ? 'phs-arrow-open' : ''}}">›</text>
+        </view>
+      </view>
+      <view class="phs-list" wx:if="{{pointsHistoryOpen}}">
+        <view class="phs-item" wx:for="{{pointsHistory}}" wx:key="id">
+          <view class="phs-left">
+            <text class="phs-type">{{item.typeLabel}}</text>
+            <text class="phs-desc text-xs text-muted" wx:if="{{item.descLabel}}">{{item.descLabel}}</text>
+          </view>
+          <view class="phs-right">
+            <text class="phs-amount {{item.isIncome ? 'income' : 'expense'}}">{{item.amountStr}}</text>
+            <text class="phs-time text-xs text-muted">{{item.timeStr}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 个人信息卡片 -->
+  <view class="profile-card mb-24">
+    <view class="profile-glow"></view>
+    <view class="profile-top">
+      <view class="profile-avatar">{{profile.rankIcon}}</view>
+      <view class="profile-info flex-1">
+        <text class="profile-rank">{{profile.rank}}</text>
+        <text class="profile-meta">{{texts.rank_current}}</text>
+      </view>
+    </view>
+    <!-- 四项指标：独占整行，避免和头像挤在一侧 -->
+    <view class="profile-stats">
+      <view class="p-stat">
+        <text class="p-stat-value">{{profile.totalPractice}}</text>
+        <text class="p-stat-label">{{texts.total_practice}}</text>
+      </view>
+      <view class="p-stat">
+        <text class="p-stat-value success">{{profile.accuracyDisplay}}</text>
+        <text class="p-stat-label">{{texts.accuracy}}</text>
+      </view>
+      <view class="p-stat">
+        <text class="p-stat-value warning">{{profile.currentStreak}}</text>
+        <text class="p-stat-label">{{texts.current_streak}}</text>
+      </view>
+      <view class="p-stat">
+        <text class="p-stat-value success">{{profile.bestStreak}}</text>
+        <text class="p-stat-label">{{texts.best_streak}}</text>
+      </view>
+    </view>
+    <!-- 升级进度 -->
+    <view class="profile-progress" wx:if="{{profile.nextRank}}">
+      <view class="profile-progress-head">
+        <text class="pp-label">{{texts.level_progress}}</text>
+        <text class="pp-next">{{texts.next_level}} · {{profile.nextRank}}</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{profile.levelProgress}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 训练设置 -->
+  <view class="section-title">{{texts.training_settings}}</view>
+  <view class="card">
+    <picker mode="selector" range="{{phaseOptions}}" range-key="display" value="{{phaseIndex}}" bindchange="onPhasePicker">
+      <view class="list-item">
+        <view class="li-left">
+          <view class="li-icon icon-blue">🔄</view>
+          <view class="li-content">
+            <text class="li-title">{{texts.practice_phase}}</text>
+            <text class="li-value">{{phaseOptions[phaseIndex].display}}</text>
+          </view>
+        </view>
+        <text class="li-arrow text-muted">›</text>
+      </view>
+    </picker>
+    <picker mode="selector" range="{{depthOptions}}" range-key="display" value="{{depthIndex}}" bindchange="onDepthPicker">
+      <view class="list-item">
+        <view class="li-left">
+          <view class="li-icon icon-gold">💰</view>
+          <view class="li-content">
+            <text class="li-title">{{texts.stack_depth}}</text>
+            <text class="li-value">{{depthOptions[depthIndex].display}}</text>
+          </view>
+        </view>
+        <text class="li-arrow text-muted">›</text>
+      </view>
+    </picker>
+    <picker mode="selector" range="{{difficultyOptions}}" range-key="display" value="{{difficultyIndex}}" bindchange="onDifficultyPicker">
+      <view class="list-item">
+        <view class="li-left">
+          <view class="li-icon icon-orange">🎚️</view>
+          <view class="li-content">
+            <text class="li-title">{{texts.difficulty}}</text>
+            <text class="li-value">{{difficultyOptions[difficultyIndex].display}}</text>
+          </view>
+        </view>
+        <text class="li-arrow text-muted">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 显示与反馈 -->
+  <view class="section-title mt-24">{{texts.display_settings}}</view>
+  <view class="card">
+    <view class="list-item">
+      <view class="li-left">
+        <view class="li-icon icon-green">📊</view>
+        <view class="li-content">
+          <text class="li-title">{{texts.show_ev_details}}</text>
+        </view>
+      </view>
+      <switch checked="{{showEVDetails}}" bindchange="onEVToggle" color="#d9b85c"/>
+    </view>
+    <view class="list-item">
+      <view class="li-left">
+        <view class="li-icon icon-green">💪</view>
+        <view class="li-content">
+          <text class="li-title">{{texts.show_hand_strength}}</text>
+        </view>
+      </view>
+      <switch checked="{{showHandStrength}}" bindchange="onHandStrengthToggle" color="#d9b85c"/>
+    </view>
+    <view class="list-item">
+      <view class="li-left">
+        <view class="li-icon icon-red">🔔</view>
+        <view class="li-content">
+          <text class="li-title">{{texts.sound_enabled}}</text>
+        </view>
+      </view>
+      <switch checked="{{soundEnabled}}" bindchange="onSoundToggle" color="#d9b85c"/>
+    </view>
+    <view class="list-item">
+      <view class="li-left">
+        <view class="li-icon icon-red">📳</view>
+        <view class="li-content">
+          <text class="li-title">{{texts.haptic_enabled}}</text>
+        </view>
+      </view>
+      <switch checked="{{hapticEnabled}}" bindchange="onHapticToggle" color="#d9b85c"/>
+    </view>
+    <view class="list-item">
+      <view class="li-left">
+        <view class="li-icon icon-blue">⏭️</view>
+        <view class="li-content">
+          <text class="li-title">{{texts.auto_next}}</text>
+          <text class="li-desc text-xs text-muted mt-8">{{texts.auto_next_desc}}</text>
+        </view>
+      </view>
+      <switch checked="{{autoNext}}" bindchange="onAutoNextToggle" color="#d9b85c"/>
+    </view>
+  </view>
+
+  <!-- 通用 -->
+  <view class="section-title mt-24">{{texts.general}}</view>
+  <view class="card">
+    <picker mode="selector" range="{{languageOptions}}" range-key="display" value="{{languageIndex}}" bindchange="onLanguagePicker">
+      <view class="list-item">
+        <view class="li-left">
+          <view class="li-icon icon-gold">🌐</view>
+          <view class="li-content">
+            <text class="li-title">{{texts.language}}</text>
+            <text class="li-value">{{languageOptions[languageIndex].display}}</text>
+          </view>
+        </view>
+        <text class="li-arrow text-muted">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 数据管理 -->
+  <view class="section-title mt-24">{{texts.data_management}}</view>
+  <view class="card">
+    <view class="list-item" bindtap="onViewStats">
+      <view class="li-left">
+        <view class="li-icon icon-blue">📈</view>
+        <view class="li-content">
+          <text class="li-title">{{texts.view_stats}}</text>
+        </view>
+      </view>
+      <text class="li-arrow text-muted">›</text>
+    </view>
+    <view class="list-item" bindtap="onReset">
+      <view class="li-left">
+        <view class="li-icon icon-red">♻️</view>
+        <view class="li-content">
+          <text class="li-title">{{texts.reset_to_defaults}}</text>
+        </view>
+      </view>
+      <text class="li-arrow text-muted">›</text>
+    </view>
+  </view>
+
+  <!-- 关于 -->
+  <view class="section-title mt-24">{{texts.about}}</view>
+  <view class="card about-card">
+    <view class="about-head">
+      <view class="about-logo">♠</view>
+      <view class="about-head-main">
+        <text class="about-name">{{texts.app_title}}</text>
+        <text class="about-ver">{{texts.version}}</text>
+      </view>
+    </view>
+    <text class="about-desc">{{texts.app_description}}</text>
+    <view class="about-legal">
+      <text class="about-legal-title">{{texts.legal_notice}}</text>
+      <text class="about-legal-item">{{texts.legal_disclaimer}}</text>
+      <text class="about-legal-item">{{texts.legal_risk}}</text>
+      <text class="about-legal-item">{{texts.legal_virtual}}</text>
+      <text class="about-legal-item warn">{{texts.legal_gambling_warning}}</text>
+    </view>
+  </view>
+
+  <!-- Banner广告 -->
+  <view class="mt-24">
+    <ad-banner ad-unit-id="{{adUnitId}}"></ad-banner>
+  </view>
+
+  <view class="mb-40"></view>
+</view>

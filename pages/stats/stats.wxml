@@ -1,0 +1,236 @@
+<view class="container">
+  <!-- 离屏绘图板：canvas 属于原生/同层渲染层，页面滚动经过自定义 tabBar 时会
+       无视 z-index 盖在导航文字上（表现为「导航栏变透明」）。这里把两块画布
+       固定到屏幕外，只用来绘制并导出 PNG；页面上展示的是普通 image，
+       永远不会有原生层跑到导航栏上面。节点常驻，方便切页/旋屏时重绘。 -->
+  <view class="chart-offscreen">
+    <canvas type="2d" id="radarCanvas" class="chart-canvas" style="width:{{radarSize}}px;height:{{radarSize}}px;"></canvas>
+    <canvas type="2d" id="trendCanvas" class="chart-canvas" style="width:{{trendW}}px;height:{{trendH}}px;"></canvas>
+  </view>
+
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view>
+      <view class="page-title">{{texts.stats}}</view>
+      <view class="page-subtitle">{{texts.stats_subtitle}}</view>
+    </view>
+  </view>
+
+  <!-- 生成专业报告入口：无训练数据时降权并改文案，避免用户点进去才发现「暂无数据」 -->
+  <view class="report-entry mb-16 {{hasData ? '' : 'is-locked'}}" bindtap="onGenerateReport" hover-class="report-entry-hover">
+    <view class="re-left">
+      <view class="re-icon">📊</view>
+      <view class="re-text">
+        <text class="re-title">{{texts.report_generate}}</text>
+        <text class="re-sub">{{hasData ? texts.report_subtitle : texts.report_lock_sub}}</text>
+      </view>
+    </view>
+    <view class="re-cost-tag" wx:if="{{hasData}}">{{reportCostTag}}</view>
+  </view>
+
+  <!-- 总览卡片 -->
+  <view class="card card-accent" wx:if="{{hasData}}">
+    <view class="section-title">{{texts.overview}}</view>
+    <view class="stat-grid">
+      <view class="stat-item">
+        <text class="stat-value text-primary">{{totalPractice}}</text>
+        <text class="stat-label">{{texts.total_practice}}</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value text-success">{{correctRateDisplay}}</text>
+        <text class="stat-label">{{texts.accuracy}}</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value text-warning">{{averageScoreDisplay}}</text>
+        <text class="stat-label">{{texts.average_score}}</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value text-danger">{{avgEvLossDisplay}}</text>
+        <text class="stat-label">{{texts.avg_ev_loss}}</text>
+      </view>
+    </view>
+
+    <!-- 对比指标 -->
+    <view class="comparison-grid mt-16">
+      <view class="comparison-item">
+        <text class="comparison-label">{{texts.avg_balance}}</text>
+        <text class="comparison-value text-accent">{{avgBalanceScoreDisplay}}</text>
+      </view>
+      <view class="comparison-item">
+        <text class="comparison-label">{{texts.current_streak}}</text>
+        <text class="comparison-value text-warning">{{currentStreak}}</text>
+      </view>
+      <view class="comparison-item">
+        <text class="comparison-label">{{texts.best_streak}}</text>
+        <text class="comparison-value text-success">{{bestStreak}}</text>
+      </view>
+    </view>
+
+    <!-- 趋势方向 -->
+    <view class="flex-between mt-16">
+      <text class="text-sm text-tertiary">{{texts.last_10}} vs {{texts.last_50}}</text>
+      <view class="trend-tag {{trendDirection}}">
+        <text>{{trendDirectionDisplay}}</text>
+      </view>
+    </view>
+
+    <!-- 最佳/最弱位置 -->
+    <view class="flex-between mt-16" wx:if="{{bestPosition}}">
+      <text class="text-sm text-tertiary">{{texts.best_position}}:</text>
+      <text class="text-sm text-success font-bold">{{bestPosition}}</text>
+    </view>
+    <view class="flex-between mt-8" wx:if="{{worstPosition && worstPosition !== bestPosition}}">
+      <text class="text-sm text-tertiary">{{texts.worst_position}}:</text>
+      <text class="text-sm text-danger font-bold">{{worstPosition}}</text>
+    </view>
+
+    <!-- 最佳/最弱阶段 -->
+    <view class="flex-between mt-8" wx:if="{{bestPhase}}">
+      <text class="text-sm text-tertiary">{{texts.best_phase}}:</text>
+      <text class="text-sm text-success font-bold">{{bestPhase}}</text>
+    </view>
+    <view class="flex-between mt-8" wx:if="{{worstPhase && worstPhase !== bestPhase}}">
+      <text class="text-sm text-tertiary">{{texts.worst_phase}}:</text>
+      <text class="text-sm text-danger font-bold">{{worstPhase}}</text>
+    </view>
+  </view>
+
+  <!-- 分析洞察 -->
+  <view class="card" wx:if="{{hasData && insights.length > 0}}">
+    <view class="section-title">{{texts.insights}}</view>
+    <view class="insights-list">
+      <view wx:for="{{insights}}" wx:key="index" class="insight-item {{item.type}}">
+        <text class="insight-icon">
+          {{item.type === 'success' ? '✓' : (item.type === 'warning' ? '!' : (item.type === 'danger' ? '✕' : 'i'))}}
+        </text>
+        <text class="insight-text">{{item.text}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 能力雷达图 -->
+  <view class="card radar-card" wx:if="{{hasData && radarData.length > 0}}">
+    <view class="section-title">{{texts.ability_radar}}</view>
+    <view class="radar-container">
+      <image wx:if="{{radarImg}}" class="chart-image" src="{{radarImg}}" mode="scaleToFill" style="width:{{radarSize}}px;height:{{radarSize}}px;"></image>
+      <view wx:else class="chart-skeleton" style="width:{{radarSize}}px;height:{{radarSize}}px;"></view>
+    </view>
+    <view class="radar-legend">
+      <view wx:for="{{radarData}}" wx:key="name" class="radar-legend-item">
+        <text class="radar-legend-name">{{item.name}}</text>
+        <text class="radar-legend-value">{{item.value}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 趋势图 -->
+  <view class="card" wx:if="{{hasData && scoreTrend.length > 1}}">
+    <view class="section-title">{{texts.score_trend}}</view>
+    <view class="chart-container">
+      <image wx:if="{{trendImg}}" class="chart-image" src="{{trendImg}}" mode="scaleToFill" style="width:{{trendW}}px;height:{{trendH}}px;"></image>
+      <view wx:else class="chart-skeleton chart-skeleton-trend" style="width:{{trendW}}px;height:{{trendH}}px;"></view>
+    </view>
+  </view>
+
+  <!-- 位置统计 -->
+  <view class="card" wx:if="{{positionStats.length > 0}}">
+    <view class="section-title">{{texts.position_stats}}</view>
+    <view wx:for="{{positionStats}}" wx:key="position" class="list-item">
+      <view style="flex:1;">
+        <view class="flex-between mb-8">
+          <text class="text-md font-bold">{{item.positionDisplay}}</text>
+          <text class="text-sm text-tertiary">{{item.count}} {{texts.hands_count}}</text>
+        </view>
+        <view class="progress-bar">
+          <view class="progress-fill {{item.rateClass}}" style="width: {{item.correctRatePercent}}%"></view>
+        </view>
+        <view class="flex-between mt-8">
+          <text class="text-xs text-tertiary">{{item.correctRateDisplay}}</text>
+          <text class="text-xs text-muted">{{item.avgScoreDisplay}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 阶段统计 -->
+  <view class="card" wx:if="{{phaseStats.length > 0}}">
+    <view class="section-title">{{texts.phase_stats}}</view>
+    <view wx:for="{{phaseStats}}" wx:key="phase" class="list-item">
+      <view style="flex:1;">
+        <view class="flex-between mb-8">
+          <text class="text-md font-bold">{{item.phaseDisplay}}</text>
+          <text class="text-sm text-tertiary">{{item.count}} {{texts.hands_count}}</text>
+        </view>
+        <view class="progress-bar">
+          <view class="progress-fill {{item.rateClass}}" style="width: {{item.correctRatePercent}}%"></view>
+        </view>
+        <view class="flex-between mt-8">
+          <text class="text-xs text-tertiary">{{item.correctRateDisplay}}</text>
+          <text class="text-xs text-muted">{{item.avgScoreDisplay}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 行动统计 -->
+  <view class="card" wx:if="{{actionStats.length > 0}}">
+    <view class="section-title">{{texts.action_stats}}</view>
+    <view wx:for="{{actionStats}}" wx:key="action" class="list-item">
+      <view style="flex:1;">
+        <view class="flex-between mb-8">
+          <text class="text-md font-bold">{{item.actionDisplay}}</text>
+          <text class="text-sm text-tertiary">{{item.count}} {{texts.hands_count}}</text>
+        </view>
+        <view class="progress-bar">
+          <view class="progress-fill {{item.rateClass}}" style="width: {{item.correctRatePercent}}%"></view>
+        </view>
+        <view class="flex-between mt-8">
+          <text class="text-xs text-tertiary">{{item.correctRateDisplay}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近练习 -->
+  <view class="card" wx:if="{{recentRecords.length > 0}}">
+    <view class="section-title">{{texts.recent_practice}}</view>
+    <view wx:for="{{recentRecords}}" wx:key="timestamp" class="strategy-item">
+      <view class="flex-between">
+        <text class="text-sm">{{item.sceneSummary}}</text>
+        <text class="text-sm {{item.isCorrect ? 'text-success' : 'text-danger'}} font-bold">{{item.isCorrect ? texts.correct : texts.incorrect}}</text>
+      </view>
+      <view class="flex-between mt-8">
+        <text class="text-xs text-tertiary">{{item.actionDisplay}} → {{item.gtoDisplay}}</text>
+        <text class="text-xs text-accent">{{texts.score}}: {{item.scoreDisplay}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态：给一个可点的行动入口，而不是只留一句「开始训练吧」让用户自己找 -->
+  <view class="empty-state empty-state-tall" wx:if="{{!hasData}}">
+    <text class="empty-icon">◈</text>
+    <text class="text-tertiary">{{texts.no_data}}</text>
+    <view class="empty-cta press" bindtap="onGoTrain" hover-class="press-on">{{texts.go_train}}</view>
+  </view>
+
+  <!-- 清除历史按钮 -->
+  <button class="btn-secondary mt-24" wx:if="{{hasData}}" bindtap="showClearConfirm">{{texts.clear_history}}</button>
+
+  <!-- Banner广告 -->
+  <view class="mt-24">
+    <ad-banner ad-unit-id="{{adUnitId}}"></ad-banner>
+  </view>
+
+  <view class="mb-40"></view>
+
+  <!-- 清除确认弹窗 -->
+  <view class="modal-mask" wx:if="{{showClearConfirm}}">
+    <view class="modal-content">
+      <text class="text-lg mb-20">{{texts.clear_confirm}}</text>
+      <view class="flex gap-16 mt-24">
+        <button class="btn-secondary flex-1" bindtap="cancelClear">{{texts.cancel}}</button>
+        <button class="btn-primary flex-1" bindtap="confirmClear">{{texts.confirm}}</button>
+      </view>
+    </view>
+  </view>
+</view>
