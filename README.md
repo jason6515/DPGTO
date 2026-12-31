@@ -30,6 +30,17 @@ assets/                        图标与图片
 cloudfunctions/                云函数占位（虚拟支付预留，当前未启用）
 ```
 
+## 同步到 GitHub / Gitee
+
+仓库已配置两个远端：`origin`（GitHub 私有）与 `gitee`（Gitee 私有）。在 Git Bash 里执行：
+
+```bash
+bash tools_scripts/sync.sh                   # 仅推送当前提交到两边
+bash tools_scripts/sync.sh "提交说明"         # 提交全部改动后推送两边
+```
+
+Windows 下也可以直接运行 `tools_scripts\sync.bat`（参数同上）。脚本会自动绕过本机代理推送 GitHub、走 SSH 推送 Gitee，单个远端失败重试 3 次，并在推送后核对两边 `main` 与本地 HEAD 是否一致。
+
 ## 说明
 
 - `project.private.config.json`、`.workbuddy/`、历史 Android/iOS 工程均未纳入版本控制（见 `.gitignore`）
