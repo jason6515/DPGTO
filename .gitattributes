@@ -1,0 +1,3 @@
+# 同步脚本的换行符：sh 必须 LF，bat 用 CRLF
+*.sh text eol=lf
+*.bat text eol=crlf
